@@ -13,5 +13,7 @@ export const Colours = {
     textOnPrimary: '#FFFFFF',
     inputBackground: '#FAFAFA',
     border: '#D1D5DB',
-    error: '#B91C1C'
+    error: '#B91C1C',
+    // Background colour for selected options.
+    primaryLight: '#EDF6F0'
 } as const;

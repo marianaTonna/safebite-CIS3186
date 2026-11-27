@@ -1,5 +1,6 @@
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Button, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -8,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -21,6 +23,7 @@ function getDevMenuHint() {
     );
   }
   const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
   return (
     <ThemedText type="small">
       press <ThemedText type="code">{shortcut}</ThemedText>
@@ -29,6 +32,11 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
+  //retrieve the logout function from the authentication context
+  const { logout } = useAuth();
+  //provide navigation between application screens
+  const router = useRouter();
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -56,6 +64,28 @@ export default function HomeScreen() {
         </ThemedView>
 
         {Platform.OS === 'web' && <WebBadge />}
+
+        {/*Temporary navigation and authenticatoin controls*/}
+        <View style={styles.container}>
+
+          {/* Navigate to the user profile screen */}
+          <Button
+            title="My Profile"
+            onPress={() => router.push('/profile')}
+          />
+
+          {/* Log Out Button */}
+          <Button
+            title="Log Out"
+            onPress={async () => {
+              try {
+                await logout();
+              } catch (error) {
+                console.error('Logout failed:', error);
+              }
+            }}
+          />
+        </View>
       </SafeAreaView>
     </ThemedView>
   );
@@ -94,5 +124,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.four,
     borderRadius: Spacing.four,
+  },
+  // Temporary container for profile and logout buttons.
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: Spacing.three,
+    flexShrink: 0,
   },
 });

@@ -73,9 +73,6 @@ export default function RegisterScreen() {
             // Create the Firebase user account.
             await registerUser(fullName, email, password);
 
-            // Navigate to the home screen.
-            router.replace('/');
-
         } catch (err: unknown) {
 
             // Handle Firebase authentication errors.

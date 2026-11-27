@@ -4,14 +4,81 @@
  * Defines the main navigation structure of the SafeBite application.
  */
 
+import { styles } from '@/styles/layout.styles';
 import { Stack } from 'expo-router';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { Colours } from '../constants/colours';
+import { AuthProvider, useAuth } from '../context/AuthContext';
 
-export default function RootLayout() {
+/**
+ * Controls which screens are accessible based on the current authentication state.
+ */
+function RootNavigator() {
+
+  // Retrieve the shared authentication state.
+  const { user, loading } = useAuth();
+
+  // Debug the current authentication state.
+  console.log('Authentication state:', {
+    loggedIn: !!user,loading: loading
+  });
+
+  // Display a loading screen while Firebase
+  // verifies the authentication state.
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+
+        <ActivityIndicator
+          size="large"
+          color={Colours.primary}
+        />
+
+        <Text style={styles.loadingText}>
+          Loading SafeBite...
+        </Text>
+
+      </View>
+    );
+  }
+
   return (
     <Stack
       screenOptions={{
-        headerShown: false,
+        headerShown: false
       }}
-    />
+    >
+
+      {/* Screens available to authenticated users. */}
+      <Stack.Protected guard={!!user}>
+
+        <Stack.Screen name="index" />
+        <Stack.Screen name="explore" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="allergies" />
+        <Stack.Screen name="edit-profile" />
+      </Stack.Protected>
+
+      {/* Screens available to unauthenticated users. */}
+      <Stack.Protected guard={!user}>
+
+        <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
+
+      </Stack.Protected>
+
+    </Stack>
+  );
+}
+
+/**
+ * Provides authentication information to the entire application and its navigation system.
+ */
+export default function RootLayout() {
+  return (
+    //Provides shared authentication state to all screens
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
   );
 }
