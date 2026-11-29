@@ -3,14 +3,16 @@
  * Allows authenticated users to update their personal information.
  */
 
-import { useState } from 'react';
+import BackLink from '@/components/BackLink';
+import FeedbackMessage from '@/components/FeedbackMessage';
+import FormInput from '@/components/FormInput';
+import PrimaryButton from '@/components/PrimaryButton';
+import ScreenContainer from '@/components/ScreenContainer';
+import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
-import { ScrollView, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
-
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { updateUserProfile } from '../services/userService';
-import { Colours } from '../constants/colours';
-import { styles } from '../styles/edit-profile.styles';
 
 export default function EditProfileScreen() {
 
@@ -72,108 +74,64 @@ export default function EditProfileScreen() {
     // Prevents editing when the profile is unavailable.
     if (!userProfile) {
         return (
-            <ScrollView contentContainerStyle={styles.container}>
-                <Text style={styles.error}>
-                    Your profile is currently unavailable.
-                </Text>
+            <ScreenContainer variant="auth">                <FeedbackMessage
+                message="Your profile is currently unavailable."
+            />
 
-                <Pressable
-                    onPress={() => router.replace('/profile')}
-                >
-                    <Text style={styles.backText}>
-                        Back to Profile
-                    </Text>
-                </Pressable>
-            </ScrollView>
+                {/* Returns to the profile screen. */}
+                <BackLink
+                    label="Back to Profile"
+                    destination="/profile"
+                />
+            </ScreenContainer>
         );
     }
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
+        <ScreenContainer>
 
             {/* Navigation back to the profile screen. */}
-            <Pressable
+            <BackLink
+                label="Back to Profile"
+                destination="/profile"
                 disabled={saving}
-                onPress={() => router.replace('/profile')}
-            >
-                <Text style={styles.backText}>
-                    Back to Profile
-                </Text>
-            </Pressable>
+            />
 
             {/* Screen heading. */}
-            <Text style={styles.title}>
-                Edit Profile
-            </Text>
-
-            <Text style={styles.description}>
-                Update your personal information.
-            </Text>
+            <ScreenHeader
+                title="Edit Profile"
+                description="Update your personal information."
+            />
 
             {/* Editable full name field. */}
-            <Text style={styles.label}>
-                Full Name
-            </Text>
-
-            <TextInput
-                style={styles.input}
+            <FormInput
+                label="Full Name"
                 value={fullName}
                 onChangeText={setFullName}
                 placeholder="Enter your full name"
-                placeholderTextColor={Colours.textSecondary}
                 autoCapitalize="words"
-                accessibilityLabel="Full name"
                 maxLength={100}
                 editable={!saving}
             />
 
             {/* Read-only email address field. */}
-            <Text style={styles.label}>
-                Email Address
-            </Text>
-
-            <TextInput
-                style={[
-                    styles.input,
-                    styles.disabledInput
-                ]}
+            <FormInput
+                label="Email Address"
                 value={userProfile.email}
-                accessibilityLabel="Email address"
                 editable={false}
+                helperText="Your email address is linked to your account and cannot be changed from this screen."
             />
 
-            <Text style={styles.helperText}>
-                Your email address is linked to your account
-                and cannot be changed from this screen.
-            </Text>
-
-            {/* Displays validation or update errors. */}
-            {error !== '' && (
-                <Text style={styles.error}>
-                    {error}
-                </Text>
-            )}
+            {/* Displays validation or operation errors. */}
+            <FeedbackMessage message={error} />
 
             {/* Saves the updated profile information. */}
-            <Pressable
+            <PrimaryButton
+                title="Save Changes"
                 onPress={handleSave}
-                disabled={saving}
-                style={[
-                    styles.saveButton,
-                    saving && styles.buttonDisabled
-                ]}
-            >
-                {saving ? (
-                    <ActivityIndicator
-                        color={Colours.textOnPrimary}
-                    />
-                ) : (
-                    <Text style={styles.saveButtonText}>
-                        Save Changes
-                    </Text>
-                )}
-            </Pressable>
+                loading={saving}
+            />
 
-        </ScrollView>
+        </ScreenContainer>
     );
 }

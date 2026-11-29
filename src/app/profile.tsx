@@ -5,21 +5,16 @@
  * profile and subscription status. Allows the user to log out of SafeBite.
  */
 
-import { useState } from 'react';
-import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    Text,
-    View
-} from 'react-native';
-
+import FeedbackMessage from '@/components/FeedbackMessage';
+import PrimaryButton from '@/components/PrimaryButton';
+import ScreenContainer from '@/components/ScreenContainer';
+import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
-
-import { Colours } from '../constants/colours';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import BackLink from '../components/BackLink';
 import { useAuth } from '../context/AuthContext';
 import { styles } from '../styles/profile.styles';
-
 export default function ProfileScreen() {
 
     const router = useRouter();
@@ -77,20 +72,15 @@ export default function ProfileScreen() {
     };
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-
-            {/* Back navigation */}
-            <Pressable
-                onPress={() => router.replace('/')}
-                accessibilityRole="button"
-            >
-                <Text style={styles.backText}>
-                    Back to Home
-                </Text>
-            </Pressable>
+        <ScreenContainer variant="auth">
+            {/* Navigation back to the home screen. */}
+            <BackLink
+                label="Back to Home"
+                destination="/"
+            />
 
             {/* Screen heading */}
-            <Text style={styles.title}>My Profile</Text>
+            <ScreenHeader title="My Profile" />
 
             {/* User avatar and personal information */}
             <View style={styles.profileHeader}>
@@ -156,6 +146,36 @@ export default function ProfileScreen() {
                 </Text>
             </Pressable>
 
+            {/* Navigates to the email address management screen. */}
+            <Pressable
+                style={styles.row}
+                onPress={() => router.push('/change-email')}
+                accessibilityRole="button"
+                disabled={!userProfile}
+            >
+                <Text style={styles.rowLabel}>
+                    Change Email Address
+                </Text>
+
+                <Text style={styles.navigationText}>
+                    Change ›
+                </Text>
+            </Pressable>
+            {/* Allows the user to change their account password. */}
+            <Pressable
+                style={styles.row}
+                onPress={() => router.push('/change-password')}
+                accessibilityRole="button"
+            >
+                <Text style={styles.rowLabel}>
+                    Change Password
+                </Text>
+
+                <Text style={styles.navigationText}>
+                    Change ›
+                </Text>
+            </Pressable>
+
             {/* Allergy profile information */}
             <Text style={styles.sectionTitle}>
                 HEALTH PROFILE
@@ -200,44 +220,21 @@ export default function ProfileScreen() {
 
             </View>
 
-            {/* Profile retrieval warning */}
-            {!userProfile && (
-                <Text style={styles.error}>
-                    Unable to load your saved profile.
-                </Text>
-            )}
+            {/* Displays a warning when the saved profile is unavailable. */}
+            <FeedbackMessage
+                message={!userProfile ? 'Unable to load your saved profile.' : ''}
+            />
 
-            {/* Logout error message */}
-            {error !== '' && (
-                <Text
-                    style={styles.error}
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {/* Displays validation or operation errors. */}
+            <FeedbackMessage message={error} />
 
-            {/* Logout button */}
-            <Pressable
-                style={[
-                    styles.logoutButton,
-                    loggingOut && styles.buttonDisabled
-                ]}
+            {/* Signs the current user out. */}
+            <PrimaryButton
+                title="Log Out"
                 onPress={handleLogout}
-                disabled={loggingOut}
-                accessibilityRole="button"
-            >
-                {loggingOut ? (
-                    <ActivityIndicator
-                        color={Colours.error}
-                    />
-                ) : (
-                    <Text style={styles.logoutText}>
-                        Log Out
-                    </Text>
-                )}
-            </Pressable>
+                loading={loggingOut}
+            />
 
-        </ScrollView>
+        </ScreenContainer>
     );
 }

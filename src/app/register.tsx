@@ -1,29 +1,21 @@
 /**
  * Registration Screen
  *
- * Allows new users to create a SafeBite account
- * using their full name, email address and password.
+ * Allows new users to create a SafeBite account using their full name, email address and password.
  */
 
 import { useState } from 'react';
-import {
-    Text,
-    TextInput,
-    Pressable,
-    ActivityIndicator,
-    ScrollView
-} from 'react-native';
-
-import { useRouter } from 'expo-router';
+import { ScrollView, Text } from 'react-native';
 import { FirebaseError } from 'firebase/app';
-
+import PrimaryButton from '@/components/PrimaryButton';
+import ScreenHeader from '@/components/ScreenHeader';
+import FormInput from '@/components/FormInput';
 import { registerUser } from '../services/authService';
 import { styles } from '../styles/register.styles';
-import { Colours } from '../constants/colours';
+import FeedbackMessage from '@/components/FeedbackMessage';
+import ScreenContainer from '@/components/ScreenContainer';
 
 export default function RegisterScreen() {
-
-    const router = useRouter();
 
     // Registration form values.
     const [fullName, setFullName] = useState('');
@@ -110,116 +102,73 @@ export default function RegisterScreen() {
     };
 
     return (
-        <ScrollView
-            contentContainerStyle={styles.container}
-            keyboardShouldPersistTaps="handled"
-        >
+        <ScreenContainer variant="auth">
 
             {/* SafeBite branding */}
             <Text style={styles.brand}>SafeBite</Text>
 
             {/* Registration heading */}
-            <Text style={styles.title}>
-                Create an account
-            </Text>
-
-            <Text style={styles.subtitle}>
-                Create your personalised allergy profile.
-            </Text>
+            <ScreenHeader
+                title="Create an account"
+                description="Create your personalised allergy profile."
+            />
 
             {/* Full name */}
-            <Text style={styles.label}>Full name</Text>
-
-            <TextInput
-                style={styles.input}
+            <FormInput
+                label="Full name"
                 placeholder="Enter your full name"
-                placeholderTextColor={Colours.textSecondary}
                 value={fullName}
                 onChangeText={setFullName}
                 autoComplete="name"
-                accessibilityLabel="Full name"
+                autoCapitalize="words"
                 editable={!loading}
             />
 
-            {/* Email address */}
-            <Text style={styles.label}>Email address</Text>
-
-            <TextInput
-                style={styles.input}
+            {/* Email address input. */}
+            <FormInput
+                label="Email address"
                 placeholder="Enter your email"
-                placeholderTextColor={Colours.textSecondary}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
-                accessibilityLabel="Email address"
+                autoCorrect={false}
                 editable={!loading}
             />
 
-            {/* Password */}
-            <Text style={styles.label}>Password</Text>
-
-            <TextInput
-                style={styles.input}
+            {/* Password input. */}
+            <FormInput
+                label="Password"
                 placeholder="Enter your password"
-                placeholderTextColor={Colours.textSecondary}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
                 autoComplete="new-password"
-                accessibilityLabel="Password"
                 editable={!loading}
             />
 
-            {/* Confirm password */}
-            <Text style={styles.label}>Confirm password</Text>
-
-            <TextInput
-                style={styles.input}
+            {/* Password confirmation input. */}
+            <FormInput
+                label="Confirm password"
                 placeholder="Confirm your password"
-                placeholderTextColor={Colours.textSecondary}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry
                 autoComplete="new-password"
-                accessibilityLabel="Confirm password"
                 editable={!loading}
             />
 
-            {/* Registration error message */}
-            {error !== '' && (
-                <Text
-                    style={styles.error}
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {/* Displays authentication errors. */}
+            <FeedbackMessage message={error} />
 
-            {/* Create account button */}
-            <Pressable
-                style={[
-                    styles.button,
-                    loading && styles.buttonDisabled
-                ]}
+            {/* Creates a new SafeBite account. */}
+            <PrimaryButton
+                title="Register"
                 onPress={handleRegister}
-                disabled={loading}
-                accessibilityRole="button"
-            >
+                loading={loading}
+            />
 
-                {loading ? (
-                    <ActivityIndicator
-                        color={Colours.textOnPrimary}
-                    />
-                ) : (
-                    <Text style={styles.buttonText}>
-                        Create Account
-                    </Text>
-                )}
-
-            </Pressable>
-
-        </ScrollView>
+        </ScreenContainer>
     );
 }

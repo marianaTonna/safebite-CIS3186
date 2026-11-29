@@ -57,6 +57,8 @@ function RootNavigator() {
         <Stack.Screen name="profile" />
         <Stack.Screen name="allergies" />
         <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="change-email" />
+        <Stack.Screen name="change-password" />
       </Stack.Protected>
 
       {/* Screens available to unauthenticated users. */}
@@ -64,7 +66,7 @@ function RootNavigator() {
 
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
-
+        <Stack.Screen name="forgot-password" />
       </Stack.Protected>
 
     </Stack>

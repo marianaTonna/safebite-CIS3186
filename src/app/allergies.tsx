@@ -3,10 +3,14 @@
  * Allows authenticated users to view, select and update their personal allergen preferences.
  */
 
+import BackLink from '@/components/BackLink';
+import FeedbackMessage from '@/components/FeedbackMessage';
+import ScreenContainer from '@/components/ScreenContainer';
+import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import PrimaryButton from '../components/PrimaryButton';
 import { ALLERGENS } from '../constants/allergens';
 import { Colours } from '../constants/colours';
 import { useAuth } from '../context/AuthContext';
@@ -88,45 +92,36 @@ export default function AllergiesScreen() {
     //Prevents editing when the user profile is unavailable.
     if (!userProfile) {
         return (
-            <View style={styles.container}>
-                <Text style={styles.error}>
-                    Your allergy profile is currently unavailable.
-                </Text>
+            <ScreenContainer>
 
-                <Pressable
-                    onPress={() => router.replace('/profile')}
-                >
-                    <Text style={styles.backText}>
-                        Back to Profile
-                    </Text>
-                </Pressable>
-            </View>
+            <FeedbackMessage
+                message="Your allergy profile is currently unavailable."
+            />
+
+            {/* Navigation back to the profile screen. */}
+            <BackLink
+                label="Back to Profile"
+                destination="/profile"
+            />
+
+        </ScreenContainer>
         );
     }
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-
+        <ScreenContainer variant="auth">
             {/* Navigation back to the profile screen. */}
-            <Pressable
+            <BackLink
+                label="Back to Profile"
+                destination="/profile"
                 disabled={saving}
-                onPress={() => router.replace('/profile')}
-            >
-                <Text style={styles.backText}>
-                    Back to Profile
-                </Text>
-            </Pressable>
+            />
 
             {/* Screen heading and instructions. */}
-            <Text style={styles.title}>
-                My Allergies
-            </Text>
-
-            <Text style={styles.description}>
-                Select the allergens you need to avoid.
-                SafeBite will use your selections when
-                checking food products.
-            </Text>
+            <ScreenHeader
+                title="My Allergies"
+                description="Select the allergens you need to avoid."
+            />
 
             {/* Displays the number of selected allergens. */}
             <Text style={styles.selectionCount}>
@@ -178,34 +173,15 @@ export default function AllergiesScreen() {
                 Always check the physical product packaging
                 before consumption.
             </Text>
-
-            {/* Displays errors encountered during saving. */}
-            {error !== '' && (
-                <Text style={styles.error}>
-                    {error}
-                </Text>
-            )}
-
+            {/* Displays validation or operation errors. */}
+            <FeedbackMessage message={error} />
             {/* Saves the updated allergy profile. */}
-            <Pressable
+            <PrimaryButton
+                title="Save Allergies"
                 onPress={handleSave}
-                disabled={saving}
-                style={[
-                    styles.saveButton,
-                    saving && styles.buttonDisabled
-                ]}
-            >
-                {saving ? (
-                    <ActivityIndicator
-                        color={Colours.textOnPrimary}
-                    />
-                ) : (
-                    <Text style={styles.saveButtonText}>
-                        Save Allergies
-                    </Text>
-                )}
-            </Pressable>
+                loading={saving}
+            />
 
-        </ScrollView>
+        </ScreenContainer>
     );
 }

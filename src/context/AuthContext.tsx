@@ -3,27 +3,14 @@
  * and provides access to the currently authenticated user and their Firestore profile.
  */
 
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState,
-    ReactNode
-} from 'react';
-
-import {
-    onAuthStateChanged,
-    User
-} from 'firebase/auth';
-
-import {
-    doc,
-    onSnapshot
-} from 'firebase/firestore';
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 import { auth, db } from '../config/firebase';
 import { SafeBiteUser } from '../types/user';
 import { logoutUser } from '../services/authService';
+import { syncUserEmail } from '../services/userService';
 
 /**
  * Defines the information and functionality available through the authentication context.
@@ -68,6 +55,10 @@ export function AuthProvider({
         // Stores the active Firestore listener.
         let unsubscribeProfile: (() => void) | undefined;
 
+        // Prevents multiple email synchronisation attempts
+        // during the same authentication session.
+        let emailSyncAttempted = false;
+
         // Listens for changes to Firebase authentication.
         const unsubscribeAuth = onAuthStateChanged(
             auth,
@@ -75,6 +66,9 @@ export function AuthProvider({
 
                 // Remove the previous user's profile listener.
                 unsubscribeProfile?.();
+
+                // Allows email synchronisation for the current session.
+                emailSyncAttempted = false;
 
                 // Reset the authentication state.
                 setUser(firebaseUser);
@@ -97,13 +91,36 @@ export function AuthProvider({
                         (snapshot) => {
 
                             if (snapshot.exists()) {
-
-                                // Store the retrieved user profile.
-                                setUserProfile(
-                                    snapshot.data() as SafeBiteUser
-                                );
+                                // Retrieves the user's Firestore profile.
+                                const profile = snapshot.data() as SafeBiteUser;
+                                // Stores the retrieved user profile.
+                                setUserProfile(profile);
 
                                 setError(null);
+
+                                // Checks whether the verified authentication email
+                                // differs from the email stored in Firestore.
+                                if (
+                                    !emailSyncAttempted &&
+                                    firebaseUser.emailVerified &&
+                                    firebaseUser.email &&
+                                    firebaseUser.email !== profile.email &&
+                                    auth.currentUser?.uid === firebaseUser.uid
+                                ) {
+
+                                    //Prevent repeated synchronisation attempts.
+                                    emailSyncAttempted = true;
+
+                                    //Sync the verified email with Firestore.
+                                    syncUserEmail().catch((syncError) => {
+
+                                        //Handles synchronisation failures without interrupting the authentication session
+                                        console.error(
+                                            'Email synchronisation failed:',
+                                            syncError
+                                        );
+                                    });
+                                }
 
                             } else {
 
@@ -160,7 +177,7 @@ export function AuthProvider({
 
     return (
         <AuthContext.Provider
-            value={{user, userProfile, loading, error, logout}}
+            value={{ user, userProfile, loading, error, logout }}
         >
             {children}
         </AuthContext.Provider>

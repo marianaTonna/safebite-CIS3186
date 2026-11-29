@@ -1,8 +1,3 @@
-import * as Device from 'expo-device';
-import { useRouter } from 'expo-router';
-import { Button, Platform, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { AnimatedIcon } from '@/components/animated-icon';
 import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
@@ -10,6 +5,10 @@ import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
+import * as Device from 'expo-device';
+import { useRouter } from 'expo-router';
+import { Button, Platform, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -66,7 +65,7 @@ export default function HomeScreen() {
         {Platform.OS === 'web' && <WebBadge />}
 
         {/*Temporary navigation and authenticatoin controls*/}
-        <View style={styles.container}>
+        <View style={styles.buttonContainer}>
 
           {/* Navigate to the user profile screen */}
           <Button

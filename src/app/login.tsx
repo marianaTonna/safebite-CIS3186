@@ -4,20 +4,15 @@
  * Allows existing SafeBite users to sign in using their registered email and password.
  */
 
-import { useState } from 'react';
-import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    View
-} from 'react-native';
-
+import FeedbackMessage from '@/components/FeedbackMessage';
+import FormInput from '@/components/FormInput';
+import PrimaryButton from '@/components/PrimaryButton';
+import ScreenContainer from '@/components/ScreenContainer';
+import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
 import { FirebaseError } from 'firebase/app';
-
-import { Colours } from '../constants/colours';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { loginUser } from '../services/authService';
 import { styles } from '../styles/login.styles';
 
@@ -91,83 +86,64 @@ export default function LoginScreen() {
     };
 
     return (
-        <ScrollView
-            contentContainerStyle={styles.container}
-            keyboardShouldPersistTaps="handled"
-        >
+        <ScreenContainer variant="auth">
 
             {/* SafeBite branding */}
             <Text style={styles.brand}>SafeBite</Text>
 
             {/* Login heading */}
-            <Text style={styles.title}>Welcome back</Text>
-
-            <Text style={styles.subtitle}>
-                Sign in to access your SafeBite account.
-            </Text>
+            <ScreenHeader
+                title="Welcome back"
+                description="Sign in to access your SafeBite account."
+            />
 
             {/* Email address */}
-            <Text style={styles.label}>Email address</Text>
-
-            <TextInput
-                style={styles.input}
+            <FormInput
+                label="Email address"
                 placeholder="Enter your email"
-                placeholderTextColor={Colours.textSecondary}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
-                accessibilityLabel="Email address"
+                autoCorrect={false}
                 editable={!loading}
             />
 
-            {/* Password */}
-            <Text style={styles.label}>Password</Text>
-
-            <TextInput
-                style={styles.input}
+            {/* Password input. */}
+            <FormInput
+                label="Password"
                 placeholder="Enter your password"
-                placeholderTextColor={Colours.textSecondary}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
                 autoComplete="current-password"
-                accessibilityLabel="Password"
+                autoCapitalize="none"
+                autoCorrect={false}
                 editable={!loading}
             />
 
-            {/* Login error message */}
-            {error !== '' && (
-                <Text
-                    style={styles.error}
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
-
-            {/* Login button */}
+            {/* Allows users to recover their account password. */}
             <Pressable
-                style={[
-                    styles.button,
-                    loading && styles.buttonDisabled
-                ]}
-                onPress={handleLogin}
+                onPress={() => router.push('/forgot-password')}
                 disabled={loading}
-                accessibilityRole="button"
+                accessibilityRole="link"
+                style={styles.forgotPasswordContainer}
             >
-                {loading ? (
-                    <ActivityIndicator
-                        color={Colours.textOnPrimary}
-                    />
-                ) : (
-                    <Text style={styles.buttonText}>
-                        Log In
-                    </Text>
-                )}
+                <Text style={styles.forgotPasswordText}>
+                    Forgot Password?
+                </Text>
             </Pressable>
 
+            {/* Displays authentication errors. */}
+            <FeedbackMessage message={error} />
+
+            {/* Authenticates the user. */}
+            <PrimaryButton
+                title="Log In"
+                onPress={handleLogin}
+                loading={loading}
+            />
             {/* Registration link */}
             <View style={styles.registerContainer}>
 
@@ -187,6 +163,6 @@ export default function LoginScreen() {
 
             </View>
 
-        </ScrollView>
+        </ScreenContainer>
     );
 }

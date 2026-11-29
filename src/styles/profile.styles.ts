@@ -7,25 +7,6 @@ import { StyleSheet } from 'react-native';
 import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-
-    //Main profile screen layout.
-    container: {
-        flexGrow: 1,
-        padding: 24,
-        backgroundColor: Colours.background,
-        width: '100%',
-        maxWidth: 600,
-        alignSelf: 'center'
-    },
-
-    // Profile screen heading.
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: Colours.textPrimary,
-        marginBottom: 24
-    },
-
     // User information header.
     profileHeader: {
         alignItems: 'center',
@@ -105,35 +86,6 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         color: Colours.textSecondary
     },
-
-    // Logout button.
-    logoutButton: {
-        borderWidth: 1,
-        borderColor: Colours.error,
-        borderRadius: 10,
-        padding: 16,
-        alignItems: 'center',
-        marginTop: 12
-    },
-
-    logoutText: {
-        color: Colours.error,
-        fontSize: 16,
-        fontWeight: '600'
-    },
-
-    // Disabled button state.
-    buttonDisabled: {
-        opacity: 0.6
-    },
-
-    // Error messages.
-    error: {
-        color: Colours.error,
-        fontSize: 14,
-        marginBottom: 12
-    },
-
     // Back navigation link.
     backText: {
         color: Colours.primary,

@@ -6,17 +6,6 @@ import { StyleSheet } from 'react-native';
 import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-
-    //Main screen container.
-    container: {
-        flexGrow: 1,
-        padding: 24,
-        backgroundColor: Colours.background,
-        width: '100%',
-        maxWidth: 600,
-        alignSelf: 'center',
-    },
-
     //Loading indicator container.
     loadingContainer: {
         flex: 1,
@@ -24,30 +13,6 @@ export const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: Colours.background,
     },
-
-    //Navigation link.
-    backText: {
-        color: Colours.primary,
-        fontSize: 15,
-        marginBottom: 20,
-    },
-
-    //Main screen heading.
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: Colours.textPrimary,
-        marginBottom: 10,
-    },
-
-    //Screen instructions.
-    description: {
-        fontSize: 15,
-        color: Colours.textSecondary,
-        lineHeight: 22,
-        marginBottom: 20,
-    },
-
     //Number of selected allergens.
     selectionCount: {
         fontSize: 14,
@@ -113,33 +78,5 @@ export const styles = StyleSheet.create({
         color: Colours.textSecondary,
         lineHeight: 19,
         marginVertical: 16,
-    },
-
-    //Save button.
-    saveButton: {
-        backgroundColor: Colours.primary,
-        padding: 16,
-        borderRadius: 10,
-        alignItems: 'center',
-        marginTop: 10,
-    },
-
-    //Save button label.
-    saveButtonText: {
-        color: Colours.textOnPrimary,
-        fontSize: 16,
-        fontWeight: '600',
-    },
-
-    //Disabled button appearance.
-    buttonDisabled: {
-        opacity: 0.6,
-    },
-
-    //Error message.
-    error: {
-        color: Colours.error,
-        fontSize: 14,
-        marginBottom: 12,
-    },
+    }
 });

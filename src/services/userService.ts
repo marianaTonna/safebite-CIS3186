@@ -2,13 +2,8 @@
  * Handles updates to SafeBite user profiles stored in Cloud Firestore.
  */
 
-import {
-    doc,
-    serverTimestamp,
-    updateDoc
-} from 'firebase/firestore';
-
-import { updateProfile } from 'firebase/auth';
+import { EmailAuthProvider, reauthenticateWithCredential, reload, updateProfile, verifyBeforeUpdateEmail } from 'firebase/auth';
+import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import { ALLERGENS } from '../constants/allergens';
 
@@ -97,4 +92,138 @@ export async function updateUserProfile(
     await updateProfile(user, {
         displayName: trimmedName
     });
+}
+
+/**
+ * Requests a change to the authenticated user's email address.
+ *
+ * The user must confirm their current password and verify
+ * their new email address before the change takes effect.
+ * @param newEmail - The requested new email address
+ * @param password - The user's current password
+ */
+export async function requestEmailChange(
+    newEmail: string,
+    password: string
+): Promise<void> {
+
+    // Retrieves the currently authenticated user
+    const user = auth.currentUser;
+
+    // Ensures that an authenticated account is available
+    if (!user || !user.email) {
+        throw new Error('User is not authenticated.');
+    }
+
+    // Removes unnecessary whitespace
+    const trimmedEmail = newEmail.trim();
+
+    //Validates the new email address
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(trimmedEmail)) {
+        throw new Error('Please enter a valid email address.');
+    }
+
+    // Prevents the user from submitting their existing email
+    if (trimmedEmail.toLowerCase() === user.email.toLowerCase()) {
+        throw new Error('Please enter a different email address.');
+    }
+
+    // Ensures that the current password has been entered
+    if (!password) {
+        throw new Error('Please enter your current password.');
+    }
+
+    // Creates authentication credentials using the current email
+    const credential = EmailAuthProvider.credential(
+        user.email,
+        password
+    );
+
+    //Confirm the user's identity before changing credentials
+    await reauthenticateWithCredential(user, credential);
+
+    //Send a verification link to the new email address
+    await verifyBeforeUpdateEmail(user, trimmedEmail);
+}
+
+/**
+ * Checks whether the requested email address has been verified
+ * and synchronises it with the user's Firestore profile.
+ *
+ * @param expectedEmail - The requested new email address.
+ * @returns Whether verification and synchronisation are complete.
+ */
+
+/**
+* Synchronises the authenticated user's verified email address with their Firestore profile.
+* Supports both manual email verification and automatic sync after authentication.
+*
+* @param expectedEmail - Optional requested new email address
+* @returns Whether verification and synchronisation are complete
+*/
+export async function syncUserEmail(
+    expectedEmail?: string
+): Promise<boolean> {
+
+    //Retrievethe currently authenticated user
+    const user = auth.currentUser;
+
+    //Prevent unauthenticated profile updates
+    if (!user) {
+        throw new Error('User is not authenticated.');
+    }
+
+    //Retrieves the latest account information from Firebase
+    await reload(user);
+
+    // Ensures that the authenticated email address is verified
+    if (!user.email || !user.emailVerified) {
+        return false;
+    }
+
+    //Check the requested email address when one is provided
+    if (
+        expectedEmail &&
+        user.email.toLowerCase() !== expectedEmail.trim().toLowerCase()
+    ) {
+        return false;
+    }
+
+    //Refresh the authentication token with the updated email
+    await user.getIdToken(true);
+
+    //Reference the authenticated user's Firestore document
+    const userRef = doc(db, 'users', user.uid);
+
+    //Retrieve the existing Firestore profile
+    const userSnapshot = await getDoc(userRef);
+
+    //Prevent updates to a profile that does not exist
+    if (!userSnapshot.exists()) {
+        return false;
+    }
+
+    //Retrieve the email currently stored in Firestore
+    const storedEmail = userSnapshot.data().email;
+
+    //Avoid unnecessary database writes when emails already match
+    if (storedEmail === user.email) {
+        return true;
+    }
+
+    //Ensurebthat the same user is still authenticated
+    if (auth.currentUser?.uid !== user.uid) {
+        return false;
+    }
+
+    //Sync the verified email address with Firestore.
+    await updateDoc(userRef, {
+        email: user.email,
+        updatedAt: serverTimestamp()
+    });
+
+    // Confirms that synchronisation was successful.
+    return true;
 }
