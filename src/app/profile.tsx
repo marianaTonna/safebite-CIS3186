@@ -33,13 +33,13 @@ export default function ProfileScreen() {
     const email =
         userProfile?.email || user?.email || '';
 
-    // Generate the avatar initial from the user's name.
+    //Generate the avatar initial from the user's name.
     const initial = fullName.charAt(0).toUpperCase();
 
-    // Retrieve the number of saved allergens.
+    //Retrieve the number of saved allergens.
     const allergenCount = userProfile?.allergens.length ?? 0;
 
-    // Determine the user's current subscription plan.
+    //Determine the user's current subscription plan.
     const subscription = !userProfile
         ? 'Unavailable'
         : userProfile.subscriptionStatus === 'active'
@@ -208,15 +208,21 @@ export default function ProfileScreen() {
 
             <View style={styles.card}>
 
-                <View style={styles.row}>
+                {/* Opens the subscription management screen. */}
+                <Pressable
+                    style={styles.row}
+                    onPress={() => router.push('/subscription')}
+                    disabled={!userProfile}
+                    accessibilityRole="button"
+                >
                     <Text style={styles.rowLabel}>
                         Current Plan
                     </Text>
 
-                    <Text style={styles.rowValue}>
-                        {subscription}
+                    <Text style={styles.navigationText}>
+                        {userProfile ? `${subscription} ›` : subscription}
                     </Text>
-                </View>
+                </Pressable>
 
             </View>
 
