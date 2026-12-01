@@ -22,9 +22,15 @@ export function barcodeError(input: string): string | null {
   const code = cleanBarcode(input);
   if (code.length === 0) return 'Enter the number under the barcode.';
   if (!/^\d+$/.test(code)) return 'Barcodes only contain numbers.';
-  if (![8, 12, 13, 14].includes(code.length)) {
-    return 'Barcodes are 8, 12 or 13 digits long.';
+  const digits = code.length === 1 ? '1 digit' : `${code.length} digits`;
+  if (code.length < 13 && !isValidBarcode(code)) {
+    return `You've typed ${digits}. Most food barcodes have 13, so check you haven't missed one.`;
   }
-  if (!isValidBarcode(code)) return "That number doesn't look right. Check for a typo.";
+  if (code.length > 14) {
+    return `You've typed ${digits}. Most food barcodes have 13, so check you haven't added an extra one.`;
+  }
+  if (!isValidBarcode(code)) {
+    return "That number doesn't match a real barcode. Check each digit against the packet.";
+  }
   return null;
 }

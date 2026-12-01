@@ -9,7 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import type { Allergen, AllergenId } from '@/features/scanner/allergens';
 import { checkAllergens } from '@/features/scanner/check-allergens';
-import { lookupProduct, type ProductLookup } from '@/features/scanner/open-food-facts';
+import { lookupProduct, type Product, type ProductLookup } from '@/features/scanner/open-food-facts';
 import { getUserAllergens } from '@/features/scanner/user-allergy-profile';
 
 type ScreenState =
@@ -116,14 +116,7 @@ export default function ProductScreen() {
           <AllergenSection title="May contain (your allergens)" allergens={result.mayContain} />
           <AllergenSection title="Other allergens listed" allergens={result.otherAllergens} />
 
-          <View style={styles.section}>
-            <ThemedText type="smallBold" accessibilityRole="header">
-              Ingredients
-            </ThemedText>
-            <ThemedText type="small" themeColor={product.ingredientsText ? 'text' : 'textSecondary'}>
-              {product.ingredientsText ?? 'No ingredient list available for this product.'}
-            </ThemedText>
-          </View>
+          <IngredientsSection product={product} />
 
           <ThemedText type="small" themeColor="textSecondary" style={styles.disclaimer}>
             Product data comes from Open Food Facts, a community database, and may be out of date.
@@ -134,6 +127,35 @@ export default function ProductScreen() {
         </View>
       </ScrollView>
     </ThemedView>
+  );
+}
+
+function IngredientsSection({ product }: { product: Product }) {
+  const [showOriginal, setShowOriginal] = useState(false);
+  const translated = product.ingredientsTranslatedFrom !== null && product.ingredientsOriginal !== null;
+  const shown = translated && showOriginal ? product.ingredientsOriginal : product.ingredientsText;
+
+  return (
+    <View style={styles.section}>
+      <ThemedText type="smallBold" accessibilityRole="header">
+        {translated && !showOriginal
+          ? `Ingredients (translated from ${product.ingredientsTranslatedFrom})`
+          : 'Ingredients'}
+      </ThemedText>
+      <ThemedText type="small" themeColor={shown ? 'text' : 'textSecondary'}>
+        {shown ?? 'No ingredient list available for this product.'}
+      </ThemedText>
+      {translated && (
+        <Pressable
+          onPress={() => setShowOriginal((value) => !value)}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}>
+          <ThemedText type="linkPrimary">
+            {showOriginal ? 'Show English' : 'Show original label text'}
+          </ThemedText>
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -235,6 +257,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
   },
   primaryButtonText: { color: '#ffffff', fontSize: 16 },
+  linkButton: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   secondaryButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.7 },
 });

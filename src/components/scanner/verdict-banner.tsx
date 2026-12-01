@@ -26,7 +26,9 @@ function message(result: AllergenCheckResult): string {
         ? 'The ingredient list is missing, so this may be incomplete. Check the packaging.'
         : 'Based on the listed ingredients. Always double-check the label.';
     case 'unknown':
-      return 'This product has no ingredient or allergen information yet. Check the packaging.';
+      return result.incompleteData
+        ? 'This product has no ingredient or allergen information yet. Check the packaging.'
+        : 'No allergen information was found for this product. Check the packaging.';
   }
 }
 

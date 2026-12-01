@@ -59,7 +59,7 @@ export function checkAllergens(
     verdict = 'contains';
   } else if (mayContain.length > 0) {
     verdict = 'may-contain';
-  } else if (incompleteData && !hasAnyAllergenData) {
+  } else if (!hasAnyAllergenData) {
     verdict = 'unknown';
   } else {
     verdict = 'no-match';
