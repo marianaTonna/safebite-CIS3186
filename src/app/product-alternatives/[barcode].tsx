@@ -1,0 +1,363 @@
+/**
+ * Product Alternatives Screen
+ *
+ * Shows a summary of the selected product, lets the user add it to their
+ * favourites or shopping list, and recommends alternative products from the
+ * same category that are safe for the user's allergy profile.
+ *
+ * Opening a product records it in the user's history.
+ */
+
+import BackLink from '@/components/BackLink';
+import EmptyState from '@/components/EmptyState';
+import FeedbackMessage from '@/components/FeedbackMessage';
+import ProductCard from '@/components/ProductCard';
+import SafetyBadge from '@/components/SafetyBadge';
+import ScreenContainer from '@/components/ScreenContainer';
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Colours } from '../../constants/colours';
+import { useAuth } from '../../context/AuthContext';
+import { useIsFavourite } from '../../hooks/useSavedProducts';
+import { getAlternativeProducts, getProductByBarcode } from '../../services/productService';
+import { addFavourite, addToHistory, removeFavourite } from '../../services/savedProductsService';
+import { addProductToList } from '../../services/shoppingListService';
+import { styles } from '../../styles/product-alternatives.styles';
+import { Product } from '../../types/product';
+import { openProduct } from '../../utils/navigation';
+import { getAllergenTags, getProductSafety } from '../../utils/productSafety';
+
+export default function ProductAlternativesScreen() {
+
+    const { barcode } = useLocalSearchParams<{ barcode: string }>();
+
+    // Retrieve the user's allergy profile.
+    const { userProfile } = useAuth();
+    const userAllergens = userProfile?.allergens ?? [];
+
+    const isFavourite = useIsFavourite(barcode);
+
+    const [product, setProduct] = useState<Product | null>(null);
+    const [loadingProduct, setLoadingProduct] = useState(true);
+    const [productError, setProductError] = useState('');
+
+    const [alternatives, setAlternatives] = useState<Product[]>([]);
+    const [loadingAlternatives, setLoadingAlternatives] = useState(false);
+    const [alternativesError, setAlternativesError] = useState('');
+
+    // Feedback after adding to the shopping list or favourites.
+    const [message, setMessage] = useState('');
+    const [actionError, setActionError] = useState('');
+    const [savingFavourite, setSavingFavourite] = useState(false);
+    const [addingToList, setAddingToList] = useState(false);
+
+    // Retrieve the product and record it in the user's history.
+    useEffect(() => {
+
+        let cancelled = false;
+
+        async function loadProduct() {
+
+            setLoadingProduct(true);
+            setProductError('');
+            setMessage('');
+            setActionError('');
+
+            try {
+                const result = await getProductByBarcode(barcode);
+
+                if (cancelled) {
+                    return;
+                }
+
+                if (!result) {
+                    setProduct(null);
+                    setProductError('This product could not be found in Open Food Facts.');
+                    return;
+                }
+
+                setProduct(result);
+
+                // History failures should not stop the product being shown.
+                addToHistory(result).catch(historyError =>
+                    console.error('Saving product history failed:', historyError)
+                );
+
+            } catch (loadError) {
+                console.error('Product retrieval failed:', loadError);
+
+                if (!cancelled) {
+                    setProductError('Unable to load this product. Check your connection and try again.');
+                }
+
+            } finally {
+                if (!cancelled) {
+                    setLoadingProduct(false);
+                }
+            }
+        }
+
+        loadProduct();
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [barcode]);
+
+    // Find safe alternatives once the product and allergy profile are available.
+    const allergenKey = userAllergens.join(',');
+
+    useEffect(() => {
+
+        if (!product) {
+            return;
+        }
+
+        let cancelled = false;
+        const allergens = allergenKey ? allergenKey.split(',') : [];
+
+        async function loadAlternatives(current: Product) {
+
+            setLoadingAlternatives(true);
+            setAlternativesError('');
+
+            try {
+                const results = await getAlternativeProducts(
+                    current,
+                    allergens,
+                    getAllergenTags(allergens)
+                );
+
+                if (!cancelled) {
+                    setAlternatives(results);
+                }
+
+            } catch (loadError) {
+                console.error('Alternative retrieval failed:', loadError);
+
+                if (!cancelled) {
+                    setAlternativesError('Unable to load alternative products.');
+                }
+
+            } finally {
+                if (!cancelled) {
+                    setLoadingAlternatives(false);
+                }
+            }
+        }
+
+        loadAlternatives(product);
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [product, allergenKey]);
+
+    /**
+     * Adds or removes the product from the user's favourites.
+     */
+    async function toggleFavourite() {
+
+        if (!product || savingFavourite) {
+            return;
+        }
+
+        setSavingFavourite(true);
+        setActionError('');
+        setMessage('');
+
+        try {
+            if (isFavourite) {
+                await removeFavourite(product.barcode);
+                setMessage('Removed from favourites.');
+            } else {
+                await addFavourite(product);
+                setMessage('Added to favourites.');
+            }
+
+        } catch (favouriteError) {
+            console.error('Favourite update failed:', favouriteError);
+            setActionError('Unable to update your favourites. Please try again.');
+
+        } finally {
+            setSavingFavourite(false);
+        }
+    }
+
+    /**
+     * Adds the product to the user's shopping list.
+     */
+    async function handleAddToList() {
+
+        if (!product || addingToList) {
+            return;
+        }
+
+        setAddingToList(true);
+        setActionError('');
+        setMessage('');
+
+        try {
+            const added = await addProductToList(product);
+
+            setMessage(added
+                ? 'Added to your shopping list.'
+                : 'This product is already on your shopping list.');
+
+        } catch (listError) {
+            console.error('Adding to shopping list failed:', listError);
+            setActionError('Unable to add to your shopping list. Please try again.');
+
+        } finally {
+            setAddingToList(false);
+        }
+    }
+
+    // Display a loading indicator while retrieving the product.
+    if (loadingProduct) {
+        return (
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={Colours.primary} />
+            </View>
+        );
+    }
+
+    // Display an error when the product is unavailable.
+    if (!product) {
+        return (
+            <ScreenContainer>
+                <BackLink label="Back to Home" destination="/" />
+
+                <EmptyState
+                    icon="alert-circle-outline"
+                    title="Product unavailable"
+                    message={productError}
+                />
+            </ScreenContainer>
+        );
+    }
+
+    const safety = getProductSafety(product, userAllergens);
+
+    return (
+        <ScreenContainer>
+
+            <BackLink label="Back to Home" destination="/" />
+
+            {/* Product summary. */}
+            <View style={styles.productHeader}>
+
+                {product.imageUrl ? (
+                    <Image
+                        source={{ uri: product.imageUrl }}
+                        style={styles.productImage}
+                        contentFit="contain"
+                        accessibilityIgnoresInvertColors
+                    />
+                ) : (
+                    <View style={[styles.productImage, styles.imagePlaceholder]}>
+                        <Ionicons name="fast-food-outline" size={40} color={Colours.textSecondary} />
+                    </View>
+                )}
+
+                <View style={styles.productDetails}>
+                    <Text style={styles.productName} accessibilityRole="header">
+                        {product.name}
+                    </Text>
+
+                    {product.brand ? (
+                        <Text style={styles.productBrand}>{product.brand}</Text>
+                    ) : null}
+
+                    <Text style={styles.barcode}>Barcode: {product.barcode}</Text>
+
+                    <SafetyBadge safety={safety} />
+                </View>
+            </View>
+
+            {/* Favourite and shopping list actions. */}
+            <View style={styles.actions}>
+                <Pressable
+                    style={[styles.actionButton, isFavourite && styles.actionButtonActive]}
+                    onPress={toggleFavourite}
+                    disabled={savingFavourite}
+                    accessibilityRole="button"
+                    accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+                    accessibilityState={{ selected: isFavourite, busy: savingFavourite }}
+                >
+                    <Ionicons
+                        name={isFavourite ? 'heart' : 'heart-outline'}
+                        size={20}
+                        color={Colours.primary}
+                    />
+                    <Text style={styles.actionText}>
+                        {isFavourite ? 'Favourited' : 'Favourite'}
+                    </Text>
+                </Pressable>
+
+                <Pressable
+                    style={styles.actionButton}
+                    onPress={handleAddToList}
+                    disabled={addingToList}
+                    accessibilityRole="button"
+                    accessibilityLabel="Add to shopping list"
+                    accessibilityState={{ busy: addingToList }}
+                >
+                    <Ionicons name="cart-outline" size={20} color={Colours.primary} />
+                    <Text style={styles.actionText}>Add to List</Text>
+                </Pressable>
+            </View>
+
+            <FeedbackMessage message={message} type="success" />
+            <FeedbackMessage message={actionError} />
+
+            {/* Alternative product recommendations. */}
+            <Text style={styles.sectionTitle}>
+                {safety.level === 'safe' ? 'SIMILAR SAFE PRODUCTS' : 'SAFER ALTERNATIVES'}
+            </Text>
+
+            {userAllergens.length === 0 && (
+                <Text style={styles.hint}>
+                    Add allergens to your profile to get personalised alternatives.
+                </Text>
+            )}
+
+            {loadingAlternatives ? (
+                <ActivityIndicator
+                    size="large"
+                    color={Colours.primary}
+                    style={styles.alternativesLoading}
+                />
+            ) : alternativesError ? (
+                <FeedbackMessage message={alternativesError} />
+            ) : alternatives.length === 0 ? (
+                <EmptyState
+                    icon="leaf-outline"
+                    title="No alternatives found"
+                    message="We couldn't find similar products without your allergens."
+                />
+            ) : (
+                alternatives.map(alternative => (
+                    <ProductCard
+                        key={alternative.barcode}
+                        product={alternative}
+                        userAllergens={userAllergens}
+                        onPress={() => openProduct(alternative.barcode)}
+                    />
+                ))
+            )}
+
+            {/* Food safety reminder. */}
+            <Text style={styles.disclaimer}>
+                Product information comes from Open Food Facts and may be incomplete.
+                Always check the physical product packaging before consumption.
+            </Text>
+
+        </ScreenContainer>
+    );
+}

@@ -60,6 +60,13 @@ function RootNavigator() {
         <Stack.Screen name="change-email" />
         <Stack.Screen name="change-password" />
         <Stack.Screen name="subscription" />
+
+        {/* Product discovery and shopping screens. */}
+        <Stack.Screen name="search" />
+        <Stack.Screen name="product-alternatives/[barcode]" />
+        <Stack.Screen name="shopping-list" />
+        <Stack.Screen name="favourites" />
+        <Stack.Screen name="history" />
       </Stack.Protected>
 
       {/* Screens available to unauthenticated users. */}
