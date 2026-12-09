@@ -3,19 +3,21 @@
  * styling, labels, accessibility and helper text.
  */
 
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import type { TextInputProps } from 'react-native';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { Colours } from '../constants/colours';
+import { View } from 'react-native';
+import type { TextInputProps } from 'react-native-paper';
+import { HelperText, TextInput } from 'react-native-paper';
 import { styles } from '../styles/form-input.styles';
 
-// Extends the standard React Native input properties.
+//Extend the React Native Paper input properties.
 interface FormInputProps extends TextInputProps {
     label: string;
     helperText?: string;
 }
 
+/**
+ * Reusable Material Design 3 outlined text field.
+ */
 export default function FormInput({
     label,
     helperText,
@@ -26,73 +28,38 @@ export default function FormInput({
     ...inputProps
 }: FormInputProps) {
 
-    // Tracks whether the password is visible.
+    //Track is the password is visible
     const [passwordVisible, setPasswordVisible] = useState(false);
 
     return (
         <View style={styles.container}>
-
-            {/* Displays the input label. */}
-            <Text style={styles.label}>
-                {label}
-            </Text>
-
-            {/* Groups the input field and optional visibility button. */}
-            <View style={styles.inputWrapper}>
-
-                {/* Displays the configurable input field. */}
-                <TextInput
-                    {...inputProps}
-                    style={[
-                        styles.input,
-                        !editable && styles.disabledInput,
-                        secureTextEntry && styles.passwordInput,
-                        style
-                    ]}
-                    editable={editable}
-                    secureTextEntry={
-                        secureTextEntry && !passwordVisible
-                    }
-                    accessibilityLabel={accessibilityLabel}
-                    placeholderTextColor={Colours.textSecondary}
-                />
-                {/* Displays the visibility toggle for password fields only. */}
-                {secureTextEntry && (
-                    <Pressable
-                        style={styles.visibilityButton}
-                        onPress={() =>
-                            setPasswordVisible(previous => !previous)
-                        }
-                        disabled={!editable}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                            passwordVisible
-                                ? 'Hide password'
-                                : 'Show password'
-                        }
-                        accessibilityState={{ disabled: !editable }}
-                    >
-                        <Ionicons
-                            name={
-                                passwordVisible
-                                    ? 'eye-off-outline'
-                                    : 'eye-outline'
+            <TextInput
+                {...inputProps}
+                mode="outlined"
+                label={label}
+                editable={editable}
+                secureTextEntry={secureTextEntry && !passwordVisible}
+                accessibilityLabel={accessibilityLabel}
+                style={[styles.input, style]}
+                right={
+                    secureTextEntry ? (
+                        <TextInput.Icon
+                            icon={passwordVisible ? 'eye-off' : 'eye'}
+                            onPress={() => setPasswordVisible(!passwordVisible)}
+                            accessibilityLabel={
+                                passwordVisible ? 'Hide password' : 'Show password'
                             }
-                            size={22}
-                            color={Colours.textSecondary}
                         />
-                    </Pressable>
-                )}
+                    ) : undefined
+                }
+            />
 
-            </View>
-
-            {/* Displays optional supporting information. */}
+            {/* Displays additional guidance below the input. */}
             {helperText && (
-                <Text style={styles.helperText}>
+                <HelperText type="info" visible>
                     {helperText}
-                </Text>
+                </HelperText>
             )}
-
         </View>
     );
 }

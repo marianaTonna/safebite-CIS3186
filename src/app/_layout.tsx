@@ -9,6 +9,8 @@ import { Stack } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Colours } from '../constants/colours';
 import { AuthProvider, useAuth } from '../context/AuthContext';
+import { materialTheme } from '../constants/materialTheme';
+import { PaperProvider } from 'react-native-paper';
 
 /**
  * Controls which screens are accessible based on the current authentication state.
@@ -20,7 +22,7 @@ function RootNavigator() {
 
   // Debug the current authentication state.
   console.log('Authentication state:', {
-    loggedIn: !!user,loading: loading
+    loggedIn: !!user, loading: loading
   });
 
   // Display a loading screen while Firebase
@@ -79,9 +81,14 @@ function RootNavigator() {
  */
 export default function RootLayout() {
   return (
-    //Provides shared authentication state to all screens
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    // Provides the Material Design 3 theme across the application.
+    <PaperProvider theme={materialTheme}>
+
+      {/* Provides authentication and user profile information. */}
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+
+    </PaperProvider>
   );
 }

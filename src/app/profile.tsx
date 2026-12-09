@@ -1,39 +1,39 @@
 /**
- * User Profile Screen
- *
- * Displays the authenticated user's personal information, allergy
- * profile and subscription status. Allows the user to log out of SafeBite.
+ * Displays the authenticated user's personal information,
+ * allergy profile and subscription status using Material Design 3.
  */
 
 import FeedbackMessage from '@/components/FeedbackMessage';
-import PrimaryButton from '@/components/PrimaryButton';
 import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Avatar, Button, Card, Divider, List, Text, useTheme } from 'react-native-paper';
 import BackLink from '../components/BackLink';
 import { useAuth } from '../context/AuthContext';
 import { styles } from '../styles/profile.styles';
+
 export default function ProfileScreen() {
 
     const router = useRouter();
+    const theme = useTheme();
 
-    // Retrieve the authenticated user and Firestore profile.
+    //Retriev the authenticated user and Firestore profile.
     const { user, userProfile, logout } = useAuth();
 
-    // Track the logout operation and any errors.
+    //Track the logout operation and any errors.
     const [loggingOut, setLoggingOut] = useState(false);
     const [error, setError] = useState('');
 
-    // Retrieve the user's personal information.
+    //Retrieve the user's personal information.
     const fullName =
         userProfile?.fullName || user?.displayName || 'User';
 
     const email =
         userProfile?.email || user?.email || '';
 
-    //Generate the avatar initial from the user's name.
+    //Generate the avatar initial.
     const initial = fullName.charAt(0).toUpperCase();
 
     //Retrieve the number of saved allergens.
@@ -48,198 +48,236 @@ export default function ProfileScreen() {
 
     /**
      * Signs the current user out of SafeBite.
-     * Protected navigation automatically returns
-     * the user to the login screen.
+     * Protected navigation returns the user to the login screen.
      */
     const handleLogout = async () => {
-
         setError('');
         setLoggingOut(true);
 
         try {
-
             await logout();
-
         } catch (err: unknown) {
-
             console.error('Logout failed:', err);
             setError('Unable to log out. Please try again.');
-
         } finally {
-
             setLoggingOut(false);
         }
     };
 
     return (
-        <ScreenContainer variant="auth">
+        <ScreenContainer>
+
             {/* Navigation back to the home screen. */}
             <BackLink
                 label="Back to Home"
                 destination="/"
             />
 
-            {/* Screen heading */}
             <ScreenHeader title="My Profile" />
 
-            {/* User avatar and personal information */}
+            {/* User avatar and personal information. */}
             <View style={styles.profileHeader}>
 
-                <View style={styles.avatar}>
-                    <Text style={styles.avatarText}>
-                        {initial}
-                    </Text>
-                </View>
+                <Avatar.Text
+                    size={90}
+                    label={initial}
+                    color={theme.colors.onPrimaryContainer}
+                    style={[
+                        styles.avatar,
+                        {
+                            backgroundColor:
+                                theme.colors.primaryContainer
+                        }
+                    ]}
+                />
 
-                <Text style={styles.name}>
+                <Text variant="headlineSmall">
                     {fullName}
                 </Text>
 
-                <Text style={styles.email}>
+                <Text
+                    variant="bodyMedium"
+                    style={[
+                        styles.email,
+                        { color: theme.colors.onSurfaceVariant }
+                    ]}
+                >
                     {email}
                 </Text>
 
             </View>
 
-            {/* Account information */}
-            <Text style={styles.sectionTitle}>
-                ACCOUNT
+            {/* Account information and management options. */}
+            <Text
+                variant="titleSmall"
+                style={[
+                    styles.sectionTitle,
+                    { color: theme.colors.primary }
+                ]}
+            >
+                Account
             </Text>
 
-            <View style={styles.card}>
+            <Card mode="outlined" style={styles.card}>
 
-                <View style={styles.row}>
-                    <Text style={styles.rowLabel}>
-                        Full name
-                    </Text>
+                <List.Item
+                    title="Full name"
+                    description={fullName}
+                    descriptionNumberOfLines={0}
+                    left={props => (
+                        <List.Icon {...props} icon="account-outline" />
+                    )}
+                />
 
-                    <Text style={styles.rowValue}>
-                        {fullName}
-                    </Text>
-                </View>
+                <Divider />
 
-                <View style={styles.row}>
-                    <Text style={styles.rowLabel}>
-                        Email address
-                    </Text>
+                <List.Item
+                    title="Email address"
+                    description={email}
+                    descriptionNumberOfLines={0}
+                    left={props => (
+                        <List.Icon {...props} icon="email-outline" />
+                    )}
+                />
 
-                    <Text style={styles.rowValue}>
-                        {email}
-                    </Text>
-                </View>
+                <Divider />
 
-            </View>
-
-            {/* Navigates to the personal information editing screen. */}
-            <Pressable
-                style={styles.row}
-                onPress={() => router.push('/edit-profile')}
-                accessibilityRole="button"
-                disabled={!userProfile}
-            >
-                <Text style={styles.rowLabel}>
-                    Edit Personal Information
-                </Text>
-
-                <Text style={styles.navigationText}>
-                    Edit ›
-                </Text>
-            </Pressable>
-
-            {/* Navigates to the email address management screen. */}
-            <Pressable
-                style={styles.row}
-                onPress={() => router.push('/change-email')}
-                accessibilityRole="button"
-                disabled={!userProfile}
-            >
-                <Text style={styles.rowLabel}>
-                    Change Email Address
-                </Text>
-
-                <Text style={styles.navigationText}>
-                    Change ›
-                </Text>
-            </Pressable>
-            {/* Allows the user to change their account password. */}
-            <Pressable
-                style={styles.row}
-                onPress={() => router.push('/change-password')}
-                accessibilityRole="button"
-            >
-                <Text style={styles.rowLabel}>
-                    Change Password
-                </Text>
-
-                <Text style={styles.navigationText}>
-                    Change ›
-                </Text>
-            </Pressable>
-
-            {/* Allergy profile information */}
-            <Text style={styles.sectionTitle}>
-                HEALTH PROFILE
-            </Text>
-
-            <View style={styles.card}>
-
-                {/* Navigates to the allergy management screen. */}
-                <Pressable
-                    style={styles.row}
-                    onPress={() => router.push('/allergies')}
-                    accessibilityRole="button"
+                {/* Opens the personal information editing screen. */}
+                <List.Item
+                    title="Edit Personal Information"
+                    onPress={userProfile
+                        ? () => router.push('/edit-profile')
+                        : undefined}
                     disabled={!userProfile}
-                >
-                    <Text style={styles.rowLabel}>
-                        My Allergies
-                    </Text>
+                    left={props => (
+                        <List.Icon {...props} icon="account-edit-outline" />
+                    )}
+                    right={props => (
+                        <List.Icon {...props} icon="chevron-right" />
+                    )}
+                />
 
-                    <Text style={styles.navigationText}>
-                        {userProfile ? `${allergenCount} selected ›` : 'Unavailable'}
-                    </Text>
-                </Pressable>
+                <Divider />
 
-            </View>
+                {/* Open the email management screen. */}
+                <List.Item
+                    title="Change Email Address"
+                    onPress={userProfile
+                        ? () => router.push('/change-email')
+                        : undefined}
+                    disabled={!userProfile}
+                    left={props => (
+                        <List.Icon {...props} icon="email-edit-outline" />
+                    )}
+                    right={props => (
+                        <List.Icon {...props} icon="chevron-right" />
+                    )}
+                />
 
-            {/* Subscription information */}
-            <Text style={styles.sectionTitle}>
-                SUBSCRIPTION
+                <Divider />
+
+                {/* Open the password management screen. */}
+                <List.Item
+                    title="Change Password"
+                    onPress={() => router.push('/change-password')}
+                    left={props => (
+                        <List.Icon {...props} icon="lock-outline" />
+                    )}
+                    right={props => (
+                        <List.Icon {...props} icon="chevron-right" />
+                    )}
+                />
+
+            </Card>
+
+            {/* Allergy profile information. */}
+            <Text
+                variant="titleSmall"
+                style={[
+                    styles.sectionTitle,
+                    { color: theme.colors.primary }
+                ]}
+            >
+                Health Profile
             </Text>
 
-            <View style={styles.card}>
+            <Card mode="outlined" style={styles.card}>
 
-                {/* Opens the subscription management screen. */}
-                <Pressable
-                    style={styles.row}
-                    onPress={() => router.push('/subscription')}
+                <List.Item
+                    title="My Allergies"
+                    description={
+                        userProfile
+                            ? `${allergenCount} selected`
+                            : 'Unavailable'
+                    }
+                    onPress={userProfile
+                        ? () => router.push('/allergies')
+                        : undefined}
                     disabled={!userProfile}
-                    accessibilityRole="button"
-                >
-                    <Text style={styles.rowLabel}>
-                        Current Plan
-                    </Text>
+                    left={props => (
+                        <List.Icon {...props} icon="shield-check-outline" />
+                    )}
+                    right={props => (
+                        <List.Icon {...props} icon="chevron-right" />
+                    )}
+                />
 
-                    <Text style={styles.navigationText}>
-                        {userProfile ? `${subscription} ›` : subscription}
-                    </Text>
-                </Pressable>
+            </Card>
 
-            </View>
+            {/* Subscription info */}
+            <Text
+                variant="titleSmall"
+                style={[
+                    styles.sectionTitle,
+                    { color: theme.colors.primary }
+                ]}
+            >
+                Subscription
+            </Text>
 
-            {/* Displays a warning when the saved profile is unavailable. */}
+            <Card mode="outlined" style={styles.card}>
+
+                <List.Item
+                    title="Current Plan"
+                    description={subscription}
+                    onPress={userProfile
+                        ? () => router.push('/subscription')
+                        : undefined}
+                    disabled={!userProfile}
+                    left={props => (
+                        <List.Icon {...props} icon="credit-card-outline" />
+                    )}
+                    right={props => (
+                        <List.Icon {...props} icon="chevron-right" />
+                    )}
+                />
+
+            </Card>
+
+            {/* Displays a warning if the profile is unavailable. */}
             <FeedbackMessage
-                message={!userProfile ? 'Unable to load your saved profile.' : ''}
+                message={
+                    !userProfile
+                        ? 'Unable to load your saved profile.'
+                        : ''
+                }
             />
 
-            {/* Displays validation or operation errors. */}
+            {/* Displays operation errors. */}
             <FeedbackMessage message={error} />
 
             {/* Signs the current user out. */}
-            <PrimaryButton
-                title="Log Out"
+            <Button
+                mode="outlined"
+                icon="logout"
                 onPress={handleLogout}
                 loading={loggingOut}
-            />
+                disabled={loggingOut}
+                style={styles.logoutButton}
+                contentStyle={styles.logoutContent}
+            >
+                Log Out
+            </Button>
 
         </ScreenContainer>
     );

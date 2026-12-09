@@ -1,58 +1,32 @@
 /**
  * Login Screen Styles
- * Defines the visual appearance of the SafeBite login screen.
+ * Defines the layout of the Material Design 3 login screen.
  */
 
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-    // Main screen layout.
-    container: {
-        flexGrow: 1,
-        justifyContent: 'center',
-        padding: 24,
-        backgroundColor: Colours.background,
-        width: '100%',
-        maxWidth: 480,
-        alignSelf: 'center'
-    },
-    // SafeBite branding and screen headings.
+
+    //SafeBite branding
     brand: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: Colours.primary,
+        fontWeight: '700',
         textAlign: 'center',
-        marginBottom: 30
-    },
-    registerContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        flexWrap: 'wrap',
-        marginTop: 24,
-        gap: 5
-    },
-    registerText: {
-        color: Colours.textSecondary,
-        fontSize: 14
-    },
-    // Registration navigation link.
-    registerLink: {
-        color: Colours.primary,
-        fontSize: 14,
-        fontWeight: '600'
+        marginBottom: 30,
     },
 
-    // Positions the password recovery link.
+    //Position the password recovery button
     forgotPasswordContainer: {
         alignSelf: 'flex-end',
         marginBottom: 16,
     },
 
-    // Styles the password recovery link.
-    forgotPasswordText: {
-        color: Colours.primary,
-        fontSize: 14,
-        fontWeight: '500',
+    //Group the registration prompt and button
+    registerContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        marginTop: 16,
     },
+
 });

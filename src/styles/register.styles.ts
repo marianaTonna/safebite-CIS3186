@@ -1,35 +1,26 @@
 /**
  * Registration Screen Styles
- *
- * Defines the visual appearance of the
- * SafeBite registration screen.
+ * Defines the layout of the Material Design 3
+ * registration screen.
  */
 
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
+
+    //SafeBite branding
     brand: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: Colours.primary,
+        fontWeight: '700',
         textAlign: 'center',
-        marginBottom: 30
+        marginBottom: 30,
     },
-    label: {
-        fontSize: 14,
-        fontWeight: '600',
-        marginBottom: 8,
-        color: Colours.textLabel
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: Colours.border,
-        borderRadius: 10,
-        padding: 14,
-        fontSize: 16,
-        color: Colours.textPrimary,
-        marginBottom: 18,
-        backgroundColor: Colours.inputBackground
+
+    //Group the login prompt and navigation button.
+    loginContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        marginTop: 16,
     }
 });

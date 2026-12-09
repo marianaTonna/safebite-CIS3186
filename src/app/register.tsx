@@ -5,7 +5,9 @@
  */
 
 import { useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { View } from 'react-native';
+import { Button, Text, useTheme } from 'react-native-paper';
+import { useRouter } from 'expo-router';
 import { FirebaseError } from 'firebase/app';
 import PrimaryButton from '@/components/PrimaryButton';
 import ScreenHeader from '@/components/ScreenHeader';
@@ -16,14 +18,17 @@ import FeedbackMessage from '@/components/FeedbackMessage';
 import ScreenContainer from '@/components/ScreenContainer';
 
 export default function RegisterScreen() {
+    //Provide navigation and Material 3 theme colours.
+    const router = useRouter();
+    const theme = useTheme();
 
-    // Registration form values.
+    //Registration form values
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
 
-    // Registration status.
+    //Registration status
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -105,7 +110,15 @@ export default function RegisterScreen() {
         <ScreenContainer variant="auth">
 
             {/* SafeBite branding */}
-            <Text style={styles.brand}>SafeBite</Text>
+            <Text
+                variant="displaySmall"
+                style={[
+                    styles.brand,
+                    { color: theme.colors.primary }
+                ]}
+            >
+                SafeBite
+            </Text>
 
             {/* Registration heading */}
             <ScreenHeader
@@ -169,6 +182,26 @@ export default function RegisterScreen() {
                 loading={loading}
             />
 
+            {/* Allows existing users to return to the login screen. */}
+            <View style={styles.loginContainer}>
+
+                <Text
+                    variant="bodyMedium"
+                    style={{ color: theme.colors.onSurfaceVariant }}
+                >
+                    Already have an account?
+                </Text>
+
+                <Button
+                    mode="text"
+                    onPress={() => router.replace('/login')}
+                    disabled={loading}
+                    accessibilityRole="link"
+                >
+                    Log In
+                </Button>
+
+            </View>
         </ScreenContainer>
     );
 }

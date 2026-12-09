@@ -12,13 +12,16 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
 import { FirebaseError } from 'firebase/app';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { loginUser } from '../services/authService';
 import { styles } from '../styles/login.styles';
 
 export default function LoginScreen() {
 
     const router = useRouter();
+    // Retrieves the central Material 3 theme.
+    const theme = useTheme();
 
     // Login form values.
     const [email, setEmail] = useState('');
@@ -89,7 +92,15 @@ export default function LoginScreen() {
         <ScreenContainer variant="auth">
 
             {/* SafeBite branding */}
-            <Text style={styles.brand}>SafeBite</Text>
+            <Text
+                variant="displaySmall"
+                style={[
+                    styles.brand,
+                    { color: theme.colors.primary }
+                ]}
+            >
+                SafeBite
+            </Text>
 
             {/* Login heading */}
             <ScreenHeader
@@ -124,16 +135,15 @@ export default function LoginScreen() {
             />
 
             {/* Allows users to recover their account password. */}
-            <Pressable
+            <Button
+                mode="text"
                 onPress={() => router.push('/forgot-password')}
                 disabled={loading}
-                accessibilityRole="link"
                 style={styles.forgotPasswordContainer}
+                accessibilityRole="link"
             >
-                <Text style={styles.forgotPasswordText}>
-                    Forgot Password?
-                </Text>
-            </Pressable>
+                Forgot Password?
+            </Button>
 
             {/* Displays authentication errors. */}
             <FeedbackMessage message={error} />
@@ -144,25 +154,26 @@ export default function LoginScreen() {
                 onPress={handleLogin}
                 loading={loading}
             />
-            {/* Registration link */}
+            {/* Allows new users to create an account. */}
             <View style={styles.registerContainer}>
 
-                <Text style={styles.registerText}>
+                <Text
+                    variant="bodyMedium"
+                    style={{ color: theme.colors.onSurfaceVariant }}
+                >
                     Don't have an account?
                 </Text>
 
-                <Pressable
+                <Button
+                    mode="text"
                     onPress={() => router.push('/register')}
-                    accessibilityRole="link"
                     disabled={loading}
+                    accessibilityRole="link"
                 >
-                    <Text style={styles.registerLink}>
-                        Register
-                    </Text>
-                </Pressable>
+                    Register
+                </Button>
 
             </View>
-
         </ScreenContainer>
     );
 }

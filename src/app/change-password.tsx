@@ -128,7 +128,7 @@ export default function ChangePasswordScreen() {
 
             {/* Returns the user to their profile. */}
             <BackLink
-                label="‹ Back to Profile"
+                label="Back to Profile"
                 destination="/profile"
                 disabled={loading}
             />

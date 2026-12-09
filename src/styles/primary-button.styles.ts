@@ -1,32 +1,18 @@
-/**
- * Provides consistent button styling throughout the SafeBite application.
- */
-
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
 
+// Defines the layout of the reusable Material 3 button.
 export const styles = StyleSheet.create({
-
-    //Default button appearance
     button: {
-        backgroundColor: Colours.primary,
-        padding: 16,
-        borderRadius: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: 52,
         marginTop: 10,
+        borderRadius: 26,
     },
 
-    //Button text appearance
-    buttonText: {
-        color: Colours.textOnPrimary,
+    content: {
+        minHeight: 52,
+    },
+
+    label: {
         fontSize: 16,
         fontWeight: '600',
-    },
-
-    //Disabled button appearance
-    buttonDisabled: {
-        opacity: 0.6,
     },
 });

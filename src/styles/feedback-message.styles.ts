@@ -1,27 +1,18 @@
-/**
- * Defines shared styling for application error and success messages.
- */
-
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
 
+// Defines the layout of feedback messages.
 export const styles = StyleSheet.create({
-
-    //Shared feedback message appearance
-    message: {
-        fontSize: 14,
-        lineHeight: 20,
+    container: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        padding: 14,
+        borderRadius: 12,
         marginBottom: 12,
     },
 
-    //Error message appearance
-    error: {
-        color: Colours.error,
+    message: {
+        flex: 1,
+        lineHeight: 20,
     },
-
-    //Success message appearance
-    success: {
-        color: Colours.primary,
-    },
-
 });

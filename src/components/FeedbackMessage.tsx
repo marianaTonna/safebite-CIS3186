@@ -1,38 +1,56 @@
-/**
- * Provides reusable feedback messages for validation errors and successful operations.
- */
-
-import { Text } from 'react-native';
+import { View } from 'react-native';
+import { Text, Icon, useTheme } from 'react-native-paper';
 import { styles } from '../styles/feedback-message.styles';
 
-// Defines the properties accepted by the component.
+//Define the properties accepted by the feedback component
 interface FeedbackMessageProps {
     message: string;
     type?: 'error' | 'success';
 }
 
+/**
+ * Display accessible error and success messages
+ */
 export default function FeedbackMessage({
     message,
-    type = 'error'
+    type = 'error',
 }: FeedbackMessageProps) {
 
-    //Prevent rendering when there is no message
-    if (!message.trim()) {
-        return null;
-    }
+    //Retrieve the Material Design 3 theme.
+    const theme = useTheme();
+
+    //Determine the appropriate feedback colours.
+    const isError = type === 'error';
+
+    const backgroundColor = isError
+        ? theme.colors.errorContainer
+        : theme.colors.primaryContainer;
+
+    const textColor = isError
+        ? theme.colors.onErrorContainer
+        : theme.colors.onPrimaryContainer;
+
+    //Avoid displaying an empty msg
+    if (!message) return null;
 
     return (
-        <Text
-            style={[
-                styles.message,
-                type === 'error'
-                    ? styles.error
-                    : styles.success
-            ]}
+        <View
+            style={[styles.container, { backgroundColor }]}
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
         >
-            {message}
-        </Text>
+            <Icon
+                source={isError ? 'alert-circle-outline' : 'check-circle-outline'}
+                size={22}
+                color={textColor}
+            />
+
+            <Text
+                variant="bodyMedium"
+                style={[styles.message, { color: textColor }]}
+            >
+                {message}
+            </Text>
+        </View>
     );
 }
