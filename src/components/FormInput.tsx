@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { TextInputProps } from 'react-native-paper';
-import { HelperText, TextInput } from 'react-native-paper';
+import { HelperText, TextInput, Text, useTheme } from 'react-native-paper';
 import { styles } from '../styles/form-input.styles';
 
 //Extend the React Native Paper input properties.
@@ -31,12 +31,27 @@ export default function FormInput({
     //Track is the password is visible
     const [passwordVisible, setPasswordVisible] = useState(false);
 
+    // Retrieves the central Material 3 theme.
+    const theme = useTheme();
+
     return (
         <View style={styles.container}>
+
+            {/* Displays a fixed label above the input field. */}
+            <Text
+                variant="labelLarge"
+                style={[
+                    styles.label,
+                    { color: theme.colors.onSurface }
+                ]}
+            >
+                {label}
+            </Text>
+            {/* Material 3 outlined input field. */}
             <TextInput
                 {...inputProps}
                 mode="outlined"
-                label={label}
+                autoComplete={inputProps.autoComplete}
                 editable={editable}
                 secureTextEntry={secureTextEntry && !passwordVisible}
                 accessibilityLabel={accessibilityLabel}

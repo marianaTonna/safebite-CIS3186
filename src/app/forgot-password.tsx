@@ -11,8 +11,16 @@ import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useState } from 'react';
 import { resetPassword } from '../services/authService';
+import AnimatedAuthBackground from '@/components/AnimatedAuthBackground';
+import AuthBranding from '@/components/AuthBranding';
+import { View } from 'react-native';
+import { useTheme } from 'react-native-paper';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import { styles } from '../styles/forgot-password.styles';
 
 export default function ForgotPasswordScreen() {
+    // Retrieves the central Material 3 theme.
+    const theme = useTheme();
 
     //Store the user's email address
     const [email, setEmail] = useState('');
@@ -102,71 +110,119 @@ export default function ForgotPasswordScreen() {
     //Display confirmation after submitting the request
     if (submitted) {
         return (
-            <ScreenContainer variant="auth">
+            <View style={styles.screen}>
 
-                <ScreenHeader
-                    title="Check Your Inbox"
-                    description="If an account exists with the supplied email address, you will receive a password reset link."
-                />
+                {/* Animated gradient background. */}
+                <AnimatedAuthBackground />
 
-                {/* Displays the submitted email address. */}
-                <FormInput
-                    label="Email Address"
-                    value={email.trim()}
-                    editable={false}
-                    helperText="Follow the instructions in the email to reset your password. Remember to check your spam folder."
-                />
+                <ScreenContainer
+                    style={styles.scrollView}
+                    contentContainerStyle={styles.contentContainer}
+                >
 
-                {/* Returns the user to the login screen. */}
-                <BackLink
-                    label="Return to Login"
-                    destination="/login"
-                />
+                    {/* Shared SafeBite branding. */}
+                    <AuthBranding />
 
-            </ScreenContainer>
-        );
+                    {/* Animated password recovery card. */}
+                    <Animated.View
+                        entering={FadeInDown
+                            .duration(600)
+                            .reduceMotion(ReduceMotion.System)}
+                        style={[
+                            styles.recoveryCard,
+                            { backgroundColor: theme.colors.surface }
+                        ]}
+                    >
+                        <ScreenHeader
+                            title="Check Your Inbox"
+                            description="If an account exists with the supplied email address, you will receive a password reset link."
+                        />
+
+                        {/* Displays the submitted email address. */}
+                        <FormInput
+                            label="Email Address"
+                            value={email.trim()}
+                            editable={false}
+                            helperText="Follow the instructions in the email to reset your password. Remember to check your spam folder."
+                        />
+
+                        {/* Returns the user to the login screen. */}
+                        <BackLink
+                            label="Return to Login"
+                            destination="/login"
+                        />
+
+                    </Animated.View>
+
+                </ScreenContainer>
+
+            </View>);
     }
 
     //Display the password reset request form
     return (
-        <ScreenContainer variant="auth">
+        <View style={styles.screen}>
 
-            {/* Navigation back to the login screen. */}
-            <BackLink
-                label="Back to Login"
-                destination="/login"
-                disabled={loading}
-            />
+            {/* Animated gradient background. */}
+            <AnimatedAuthBackground />
 
-            {/* Screen heading and instructions. */}
-            <ScreenHeader
-                title="Forgot Password?"
-                description="Enter your email address to receive a password reset link."
-            />
+            <ScreenContainer
+                style={styles.scrollView}
+                contentContainerStyle={styles.contentContainer}
+            >
 
-            {/* Allows the user to enter their email address. */}
-            <FormInput
-                label="Email Address"
-                value={email}
-                onChangeText={setEmail}
-                placeholder="Enter your email address"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="email"
-                editable={!loading}
-            />
+                {/* Shared SafeBite branding. */}
+                <AuthBranding />
 
-            {/* Displays validation and request errors. */}
-            <FeedbackMessage message={error} />
+                {/* Animated password recovery card. */}
+                <Animated.View
+                    entering={FadeInDown
+                        .duration(600)
+                        .reduceMotion(ReduceMotion.System)}
+                    style={[
+                        styles.recoveryCard,
+                        { backgroundColor: theme.colors.surface }
+                    ]}
+                >
+                    {/* Navigation back to the login screen. */}
+                    <BackLink
+                        label="Back to Login"
+                        destination="/login"
+                        disabled={loading}
+                    />
 
-            {/* Submits the password reset request. */}
-            <PrimaryButton
-                title="Send Reset Link"
-                onPress={handleResetPassword}
-                loading={loading}
-            />
+                    {/* Screen heading and instructions. */}
+                    <ScreenHeader
+                        title="Forgot Password?"
+                        description="Enter your email address to receive a password reset link."
+                    />
 
-        </ScreenContainer>
-    );
+                    {/* Allows the user to enter their email address. */}
+                    <FormInput
+                        label="Email Address"
+                        value={email}
+                        onChangeText={setEmail}
+                        placeholder="Enter your email address"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete="email"
+                        editable={!loading}
+                    />
+
+                    {/* Displays validation and request errors. */}
+                    <FeedbackMessage message={error} />
+
+                    {/* Submits the password reset request. */}
+                    <PrimaryButton
+                        title="Send Reset Link"
+                        onPress={handleResetPassword}
+                        loading={loading}
+                    />
+
+                </Animated.View>
+
+            </ScreenContainer>
+
+        </View>);
 }

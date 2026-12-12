@@ -16,6 +16,9 @@ import { registerUser } from '../services/authService';
 import { styles } from '../styles/register.styles';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import ScreenContainer from '@/components/ScreenContainer';
+import AnimatedAuthBackground from '@/components/AnimatedAuthBackground';
+import AuthBranding from '@/components/AuthBranding';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 export default function RegisterScreen() {
     //Provide navigation and Material 3 theme colours.
@@ -107,101 +110,107 @@ export default function RegisterScreen() {
     };
 
     return (
-        <ScreenContainer variant="auth">
+        <View style={styles.screen}>
 
-            {/* SafeBite branding */}
-            <Text
-                variant="displaySmall"
-                style={[
-                    styles.brand,
-                    { color: theme.colors.primary }
-                ]}
+            {/* Animated gradient background. */}
+            <AnimatedAuthBackground />
+
+            <ScreenContainer
+                style={styles.scrollView}
+                contentContainerStyle={styles.contentContainer}
             >
-                SafeBite
-            </Text>
 
-            {/* Registration heading */}
-            <ScreenHeader
-                title="Create an account"
-                description="Create your personalised allergy profile."
-            />
+                {/* Shared SafeBite branding. */}
+                <AuthBranding />
 
-            {/* Full name */}
-            <FormInput
-                label="Full name"
-                placeholder="Enter your full name"
-                value={fullName}
-                onChangeText={setFullName}
-                autoComplete="name"
-                autoCapitalize="words"
-                editable={!loading}
-            />
-
-            {/* Email address input. */}
-            <FormInput
-                label="Email address"
-                placeholder="Enter your email"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                autoCorrect={false}
-                editable={!loading}
-            />
-
-            {/* Password input. */}
-            <FormInput
-                label="Password"
-                placeholder="Enter your password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoComplete="new-password"
-                editable={!loading}
-            />
-
-            {/* Password confirmation input. */}
-            <FormInput
-                label="Confirm password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry
-                autoComplete="new-password"
-                editable={!loading}
-            />
-
-            {/* Displays authentication errors. */}
-            <FeedbackMessage message={error} />
-
-            {/* Creates a new SafeBite account. */}
-            <PrimaryButton
-                title="Register"
-                onPress={handleRegister}
-                loading={loading}
-            />
-
-            {/* Allows existing users to return to the login screen. */}
-            <View style={styles.loginContainer}>
-
-                <Text
-                    variant="bodyMedium"
-                    style={{ color: theme.colors.onSurfaceVariant }}
+                {/* Animated registration form. */}
+                <Animated.View
+                    entering={FadeInDown
+                        .duration(600)
+                        .reduceMotion(ReduceMotion.System)}
+                    style={[
+                        styles.registerCard,
+                        { backgroundColor: theme.colors.surface }
+                    ]}
                 >
-                    Already have an account?
-                </Text>
 
-                <Button
-                    mode="text"
-                    onPress={() => router.replace('/login')}
-                    disabled={loading}
-                    accessibilityRole="link"
-                >
-                    Log In
-                </Button>
+                    {/* Full name */}
+                    <FormInput
+                        label="Full name"
+                        placeholder="Enter your full name"
+                        value={fullName}
+                        onChangeText={setFullName}
+                        autoComplete="name"
+                        autoCapitalize="words"
+                        editable={!loading}
+                    />
 
-            </View>
-        </ScreenContainer>
+                    {/* Email address input. */}
+                    <FormInput
+                        label="Email address"
+                        placeholder="Enter your email"
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoComplete="email"
+                        autoCorrect={false}
+                        editable={!loading}
+                    />
+
+                    {/* Password input. */}
+                    <FormInput
+                        label="Password"
+                        placeholder="Enter your password"
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                        autoComplete="new-password"
+                        editable={!loading}
+                    />
+
+                    {/* Password confirmation input. */}
+                    <FormInput
+                        label="Confirm password"
+                        placeholder="Confirm your password"
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
+                        secureTextEntry
+                        autoComplete="new-password"
+                        editable={!loading}
+                    />
+
+                    {/* Displays authentication errors. */}
+                    <FeedbackMessage message={error} />
+
+                    {/* Creates a new SafeBite account. */}
+                    <PrimaryButton
+                        title="Register"
+                        onPress={handleRegister}
+                        loading={loading}
+                    />
+
+                    {/* Allows existing users to return to the login screen. */}
+                    <View style={styles.loginContainer}>
+
+                        <Text
+                            variant="bodyMedium"
+                            style={{ color: theme.colors.onSurfaceVariant }}
+                        >
+                            Already have an account?
+                        </Text>
+
+                        <Button
+                            mode="text"
+                            onPress={() => router.replace('/login')}
+                            disabled={loading}
+                            accessibilityRole="link"
+                        >
+                            Log In
+                        </Button>
+                    </View>
+                </Animated.View>
+            </ScreenContainer>
+        </View>
     );
 }

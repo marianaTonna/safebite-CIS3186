@@ -1,26 +1,46 @@
 /**
  * Login Screen Styles
- * Defines the layout of the Material Design 3 login screen.
+ * Defines the animated authentication layout
+ * and Material 3 login card.
  */
 
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
 
-    //SafeBite branding
-    brand: {
-        fontWeight: '700',
-        textAlign: 'center',
-        marginBottom: 30,
+    //Main screen containing the animated background.
+    screen: {
+        flex: 1,
     },
 
-    //Position the password recovery button
+    //Allow the animated background to remain visible.
+    scrollView: {
+        backgroundColor: 'transparent',
+    },
+
+    //Responsive authentication layout.
+    contentContainer: {
+        padding: 0,
+        maxWidth: 480,
+        justifyContent: 'center',
+    },
+
+    //Rounded login form container.
+    loginCard: {
+        borderRadius: 32,
+        padding: 24,
+        paddingTop: 32,
+        marginHorizontal: 16,
+        marginBottom: 24,
+    },
+
+    //Position the password recovery button.
     forgotPasswordContainer: {
         alignSelf: 'flex-end',
         marginBottom: 16,
     },
 
-    //Group the registration prompt and button
+    //Group the registration prompt and button.
     registerContainer: {
         flexDirection: 'row',
         justifyContent: 'center',
