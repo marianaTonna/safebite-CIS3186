@@ -73,6 +73,11 @@ export default function HomeScreen() {
             onPress={() => router.push('/profile')}
           />
 
+          <Button
+            title="Scan Product"
+            onPress={() => router.push('/scan')}
+          />
+
           {/* Log Out Button */}
           <Button
             title="Log Out"

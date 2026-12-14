@@ -64,6 +64,8 @@ function RootNavigator() {
         <Stack.Screen name="change-email" />
         <Stack.Screen name="change-password" />
         <Stack.Screen name="subscription" />
+        <Stack.Screen name="scan" />
+        <Stack.Screen name="product" />
       </Stack.Protected>
 
       {/* Screens available to unauthenticated users. */}
