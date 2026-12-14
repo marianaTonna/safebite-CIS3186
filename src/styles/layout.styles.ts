@@ -7,6 +7,10 @@ import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
 
+    appContainer: {
+        flex: 1
+    },
+
     //Centres the loading indicator on the screen.
     loadingContainer: {
         flex: 1,
@@ -22,4 +26,4 @@ export const styles = StyleSheet.create({
         color: Colours.textSecondary
     }
 
-});
+});

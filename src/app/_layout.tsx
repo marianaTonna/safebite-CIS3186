@@ -11,6 +11,7 @@ import { Colours } from '../constants/colours';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { materialTheme } from '../constants/materialTheme';
 import { PaperProvider } from 'react-native-paper';
+import FeedbackButton from '../components/FeedbackButton';
 
 /**
  * Controls which screens are accessible based on the current authentication state.
@@ -45,6 +46,7 @@ function RootNavigator() {
   }
 
   return (
+    <View style={styles.appContainer}>
     <Stack
       screenOptions={{
         headerShown: false
@@ -73,6 +75,9 @@ function RootNavigator() {
       </Stack.Protected>
 
     </Stack>
+
+    {user && <FeedbackButton />}
+    </View>
   );
 }
 
