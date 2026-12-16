@@ -139,6 +139,10 @@ export default function HomeScreen() {
                 </View>
             </Card>
 
+            <Button mode="contained" icon="barcode-scan" onPress={() => router.push('/scan')} style={{ marginBottom: 16 }}>
+                Scan Product
+            </Button>
+
             {/* Product search. */}
             <Searchbar
                 style={styles.searchBox}
