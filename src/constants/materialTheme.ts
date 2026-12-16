@@ -9,7 +9,7 @@ export const materialTheme = {
     ...MD3LightTheme,
 
     // Defines the default component corner rounding.
-    roundness: 3,
+    roundness: 4,
 
     // Customises the Material 3 colour palette.
     colors: {
@@ -21,21 +21,21 @@ export const materialTheme = {
         primaryContainer: Colours.primaryLight,
         onPrimaryContainer: Colours.primary,
 
-        secondary: '#52665A',
+        secondary: Colours.secondary,
         onSecondary: '#FFFFFF',
-        secondaryContainer: '#D5E8DA',
+        secondaryContainer: Colours.wash,
         onSecondaryContainer: '#172D21',
 
         background: Colours.background,
         onBackground: Colours.textPrimary,
 
-        surface: Colours.background,
+        surface: Colours.surface,
         onSurface: Colours.textPrimary,
 
-        surfaceVariant: Colours.primaryLight,
+        surfaceVariant: Colours.background,
         onSurfaceVariant: Colours.textSecondary,
 
-        outline: '#747D76',
+        outline: Colours.muted,
         outlineVariant: Colours.border,
 
         error: Colours.error,

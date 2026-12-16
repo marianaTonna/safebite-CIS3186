@@ -11,20 +11,16 @@ interface ScreenHeaderProps {
 /**
  * Reusable screen header using Material 3 typography
  */
-export default function ScreenHeader({
-    title,
-    description,
-}: ScreenHeaderProps) {
-
+export default function ScreenHeader({ title, description }: ScreenHeaderProps) {
     //Retrieve the central Material 3 theme.
     const theme = useTheme();
 
     return (
         <View style={styles.container}>
             <Text
-                variant="headlineMedium"
+                variant="headlineSmall"
                 accessibilityRole="header"
-                style={{ color: theme.colors.onSurface }}
+                style={{ fontWeight: '700', color: theme.colors.secondary }}
             >
                 {title}
             </Text>
@@ -33,10 +29,7 @@ export default function ScreenHeader({
             {description && (
                 <Text
                     variant="bodyMedium"
-                    style={[
-                        styles.description,
-                        { color: theme.colors.onSurfaceVariant }
-                    ]}
+                    style={[styles.description, { color: theme.colors.onSurfaceVariant }]}
                 >
                     {description}
                 </Text>

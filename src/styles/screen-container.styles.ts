@@ -8,7 +8,6 @@
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-
     //Provide a full-screen layout
     scrollView: {
         flex: 1,
@@ -16,7 +15,7 @@ export const styles = StyleSheet.create({
     //Default responsive layout for application screens
     container: {
         flexGrow: 1,
-        padding: 24,
+        padding: 16,
         width: '100%',
         maxWidth: 600,
         alignSelf: 'center',
@@ -26,5 +25,5 @@ export const styles = StyleSheet.create({
     authContainer: {
         justifyContent: 'center',
         maxWidth: 480,
-    }
+    },
 });

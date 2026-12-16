@@ -26,66 +26,60 @@ interface ProductCardProps {
     action?: ProductCardAction;
 }
 
-export default function ProductCard({
-    product,
-    userAllergens,
-    onPress,
-    action
-}: ProductCardProps) {
-
+export default function ProductCard({ product, userAllergens, onPress, action }: ProductCardProps) {
     // Compare the product against the user's allergy profile.
     const safety = getProductSafety(product, userAllergens);
 
     return (
         <Card mode="outlined" style={styles.card}>
             <View style={styles.row}>
+                {/* Opens the product. */}
+                <Pressable
+                    style={({ pressed }) => [styles.content, pressed && styles.pressed]}
+                    onPress={onPress}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${product.name}${product.brand ? `, ${product.brand}` : ''}`}
+                >
+                    {/* Product image or placeholder. */}
+                    {product.imageUrl ? (
+                        <Image
+                            source={{ uri: product.imageUrl }}
+                            style={styles.image}
+                            contentFit="contain"
+                            accessibilityIgnoresInvertColors
+                        />
+                    ) : (
+                        <View style={[styles.image, styles.imagePlaceholder]}>
+                            <Icon source="food" size={26} />
+                        </View>
+                    )}
 
-            {/* Opens the product. */}
-            <Pressable
-                style={({ pressed }) => [styles.content, pressed && styles.pressed]}
-                onPress={onPress}
-                accessibilityRole="button"
-                accessibilityLabel={`${product.name}${product.brand ? `, ${product.brand}` : ''}`}
-            >
-                {/* Product image or placeholder. */}
-                {product.imageUrl ? (
-                    <Image
-                        source={{ uri: product.imageUrl }}
-                        style={styles.image}
-                        contentFit="contain"
-                        accessibilityIgnoresInvertColors
-                    />
-                ) : (
-                    <View style={[styles.image, styles.imagePlaceholder]}>
-                        <Icon source="food" size={26} />
-                    </View>
-                )}
-
-                {/* Product details and safety status. */}
-                <View style={styles.details}>
-                    <Text variant="titleSmall" style={styles.name} numberOfLines={2}>
-                        {product.name}
-                    </Text>
-
-                    {product.brand ? (
-                        <Text variant="bodySmall" style={styles.brand} numberOfLines={1}>
-                            {product.brand}
+                    {/* Product details and safety status. */}
+                    <View style={styles.details}>
+                        <Text variant="titleSmall" style={styles.name} numberOfLines={2}>
+                            {product.name}
                         </Text>
-                    ) : null}
 
-                    <SafetyBadge safety={safety} />
-                </View>
-            </Pressable>
+                        {product.brand ? (
+                            <Text variant="bodySmall" style={styles.brand} numberOfLines={1}>
+                                {product.brand}
+                            </Text>
+                        ) : null}
 
-            {/* Optional action, e.g. remove from favourites. */}
-            {action && (
-                <IconButton
-                    icon={action.icon}
-                    iconColor={action.colour}
-                    accessibilityLabel={action.label}
-                    onPress={action.onPress}
-                />
-            )}
+                        <SafetyBadge safety={safety} />
+                    </View>
+                </Pressable>
+
+                {/* Optional action, e.g. remove from favourites. */}
+                {!action && <Icon source="chevron-right" color={Colours.primary} size={22} />}
+                {action && (
+                    <IconButton
+                        icon={action.icon}
+                        iconColor={action.colour}
+                        accessibilityLabel={action.label}
+                        onPress={action.onPress}
+                    />
+                )}
             </View>
         </Card>
     );

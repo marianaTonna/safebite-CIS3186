@@ -27,7 +27,6 @@ export default function FormInput({
     accessibilityLabel = label,
     ...inputProps
 }: FormInputProps) {
-
     //Track is the password is visible
     const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -36,21 +35,16 @@ export default function FormInput({
 
     return (
         <View style={styles.container}>
-
             {/* Displays a fixed label above the input field. */}
-            <Text
-                variant="labelLarge"
-                style={[
-                    styles.label,
-                    { color: theme.colors.onSurface }
-                ]}
-            >
+            <Text variant="labelLarge" style={[styles.label, { color: theme.colors.onSurface }]}>
                 {label}
             </Text>
             {/* Material 3 outlined input field. */}
             <TextInput
                 {...inputProps}
                 mode="outlined"
+                outlineStyle={{ borderRadius: 13 }}
+                outlineColor={theme.colors.outlineVariant}
                 autoComplete={inputProps.autoComplete}
                 editable={editable}
                 secureTextEntry={secureTextEntry && !passwordVisible}
@@ -61,9 +55,7 @@ export default function FormInput({
                         <TextInput.Icon
                             icon={passwordVisible ? 'eye-off' : 'eye'}
                             onPress={() => setPasswordVisible(!passwordVisible)}
-                            accessibilityLabel={
-                                passwordVisible ? 'Hide password' : 'Show password'
-                            }
+                            accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
                         />
                     ) : undefined
                 }
