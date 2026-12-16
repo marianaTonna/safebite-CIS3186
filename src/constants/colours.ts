@@ -5,21 +5,27 @@
  */
 
 export const Colours = {
-    primary: '#287A50',
-    background: '#FFFFFF',
-    textPrimary: '#202020',
-    textSecondary: '#666666',
-    textLabel: '#333333',
+    primary: '#5C0029',
+    background: '#FAF7F9',
+    surface: '#FFFFFF',
+    secondary: '#61304B',
+    muted: '#857C8D',
+    aqua: '#94BFBE',
+    wash: '#D1F8F8',
+    blush: '#FFEBF0',
+    textPrimary: '#231625',
+    textSecondary: '#615360',
+    textLabel: '#32182B',
     textOnPrimary: '#FFFFFF',
     inputBackground: '#FAFAFA',
-    border: '#D1D5DB',
+    border: '#E9E0E6',
     error: '#B91C1C',
     // Background colour for selected options.
-    primaryLight: '#EDF6F0',
+    primaryLight: '#ACF7C1',
 
     // Authentication gradient colours.
-    gradientDark: '#124B35',
-    gradientLight: '#76B68C',
+    gradientDark: '#5C0029',
+    gradientLight: '#61304B',
 
     // Decorative background shapes.
     floatingShapePrimary: 'rgba(188, 230, 169, 0.25)',
