@@ -1,69 +1,27 @@
 /**
- * Defines shared styling for application form inputs.
+ * Form Input Styles
+ * Defines the layout of Material 3 text fields.
  */
 
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
 
-    //Groups the label, input and helper text together with consistent spacing
+    //Provide spacing between form fields
     container: {
         marginBottom: 16,
     },
 
-    //Input label appearance
+    //Position the fixed label above the input
     label: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colours.textLabel,
-        marginBottom: 8,
+        marginBottom: 6,
+        fontWeight: '500',
     },
 
-    //Default input appearance
+    //Defines the input dimensions
     input: {
-        backgroundColor: Colours.inputBackground,
-        borderWidth: 1,
-        borderColor: Colours.border,
-        borderRadius: 10,
-        padding: 14,
         fontSize: 16,
-        color: Colours.textPrimary,
-        minHeight: 50,
+        minHeight: 52,
     },
 
-    //Appearance of read-only or disabled inputs
-    disabledInput: {
-        backgroundColor: Colours.primaryLight,
-        color: Colours.textSecondary,
-    },
-
-    //Support information below an input.
-    helperText: {
-        fontSize: 13,
-        color: Colours.textSecondary,
-        marginTop: 8,
-        lineHeight: 18,
-    },
-
-    // Groups the input and password visibility button.
-    inputWrapper: {
-        position: 'relative',
-    },
-
-    // Reserves space for the password visibility icon.
-    passwordInput: {
-        paddingRight: 54,
-    },
-
-    // Positions the visibility button inside the input field.
-    visibilityButton: {
-        position: 'absolute',
-        right: 4,
-        top: 0,
-        bottom: 0,
-        width: 44,
-        justifyContent: 'center',
-        alignItems: 'center',
-    }
 });

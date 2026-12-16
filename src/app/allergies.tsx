@@ -1,6 +1,7 @@
 /**
  * Allergy Management Screen
- * Allows authenticated users to view, select and update their personal allergen preferences.
+ * Allows authenticated users to manage their allergen
+ * preferences using Material Design 3 components.
  */
 
 import BackLink from '@/components/BackLink';
@@ -9,30 +10,29 @@ import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator, Card, Checkbox, Chip, Divider, Icon, Text, useTheme } from 'react-native-paper';
 import PrimaryButton from '../components/PrimaryButton';
 import { ALLERGENS } from '../constants/allergens';
-import { Colours } from '../constants/colours';
 import { useAuth } from '../context/AuthContext';
 import { updateUserAllergens } from '../services/userService';
 import { styles } from '../styles/allergies.styles';
 
 export default function AllergiesScreen() {
 
-    //Provides navigation between screens.
+    //Provide navigation and Material 3 theme colours.
     const router = useRouter();
+    const theme = useTheme();
 
-    //Retrieves the authenticated user's profile.
+    //Retrieve the authenticated user's profile.
     const { userProfile, loading } = useAuth();
 
-    //Initialises selections using the saved allergy profile.
+    //Initialise selections using the saved allergy profile.
     const [selectedAllergens, setSelectedAllergens] =
         useState<string[]>(userProfile?.allergens ?? []);
 
-    //Tracks whether the profile is being saved.
+    //Track the saving operation and any errors.
     const [saving, setSaving] = useState(false);
-
-    //Stores any error encountered during saving.
     const [error, setError] = useState('');
 
     /**
@@ -77,39 +77,39 @@ export default function AllergiesScreen() {
         }
     }
 
-    //Displays a loading indicator while retrieving the profile.
+    //Display a loading indicator while retrieving the profile.
     if (loading) {
         return (
-            <View style={styles.loadingContainer}>
-                <ActivityIndicator
-                    size="large"
-                    color={Colours.primary}
-                />
+            <View style={[
+                styles.loadingContainer,
+                { backgroundColor: theme.colors.background }
+            ]}>
+                <ActivityIndicator size="large" />
             </View>
         );
     }
 
-    //Prevents editing when the user profile is unavailable.
+    //Prevent editing when the profile is unavailable.
     if (!userProfile) {
         return (
             <ScreenContainer>
 
-            <FeedbackMessage
-                message="Your allergy profile is currently unavailable."
-            />
+                <BackLink
+                    label="Back to Profile"
+                    destination="/profile"
+                />
 
-            {/* Navigation back to the profile screen. */}
-            <BackLink
-                label="Back to Profile"
-                destination="/profile"
-            />
+                <FeedbackMessage
+                    message="Your allergy profile is currently unavailable."
+                />
 
-        </ScreenContainer>
+            </ScreenContainer>
         );
     }
 
     return (
-        <ScreenContainer variant="auth">
+        <ScreenContainer>
+
             {/* Navigation back to the profile screen. */}
             <BackLink
                 label="Back to Profile"
@@ -124,57 +124,99 @@ export default function AllergiesScreen() {
             />
 
             {/* Displays the number of selected allergens. */}
-            <Text style={styles.selectionCount}>
+            <Chip
+                icon="check-circle-outline"
+                style={[
+                    styles.selectionChip,
+                    {
+                        backgroundColor:
+                            theme.colors.primaryContainer
+                    }
+                ]}
+                textStyle={{
+                    color: theme.colors.onPrimaryContainer
+                }}
+            >
                 {selectedAllergens.length} allergens selected
-            </Text>
+            </Chip>
 
-            {/* Displays all supported allergen categories. */}
-            {ALLERGENS.map(allergen => {
+            {/* Groups all supported allergen categories. */}
+            <Card mode="outlined" style={styles.card}>
 
-                const isSelected = selectedAllergens.includes(
-                    allergen.id
-                );
+                {ALLERGENS.map((allergen, index) => {
 
-                return (
-                    <Pressable
-                        key={allergen.id}
-                        disabled={saving}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{
-                            checked: isSelected,
-                            disabled: saving
-                        }}
-                        onPress={() => toggleAllergen(allergen.id)}
-                        style={[
-                            styles.allergenOption,
-                            isSelected && styles.selectedOption
-                        ]}
-                    >
-                        <Text style={styles.allergenLabel}>
-                            {allergen.label}
-                        </Text>
+                    const isSelected =
+                        selectedAllergens.includes(allergen.id);
 
-                        <View style={[
-                            styles.checkbox,
-                            isSelected && styles.checkedBox
-                        ]}>
-                            {isSelected && (
-                                <Text style={styles.checkmark}>
-                                    ✓
-                                </Text>
-                            )}
+                    return (
+                        <View key={allergen.id}>
+
+                            {/* Separates individual allergen options. */}
+                            {index > 0 && <Divider />}
+
+                            <Checkbox.Item
+                                label={allergen.label}
+                                status={
+                                    isSelected
+                                        ? 'checked'
+                                        : 'unchecked'
+                                }
+                                onPress={() =>
+                                    toggleAllergen(allergen.id)
+                                }
+                                disabled={saving}
+                                position="trailing"
+                                mode="android"
+                                labelStyle={styles.allergenLabel}
+                                style={[
+                                    styles.allergenOption,
+                                    isSelected && {
+                                        backgroundColor:
+                                            theme.colors.primaryContainer
+                                    }
+                                ]}
+                            />
+
                         </View>
-                    </Pressable>
-                );
-            })}
+                    );
+                })}
 
-            {/* Provides a food safety reminder. */}
-            <Text style={styles.disclaimer}>
-                Always check the physical product packaging
-                before consumption.
-            </Text>
-            {/* Displays validation or operation errors. */}
+            </Card>
+
+            {/* Provides an important food safety reminder. */}
+            <View style={[
+                styles.disclaimerContainer,
+                {
+                    backgroundColor:
+                        theme.colors.secondaryContainer
+                }
+            ]}>
+
+                <Icon
+                    source="information-outline"
+                    size={24}
+                    color={theme.colors.onSecondaryContainer}
+                />
+
+                <Text
+                    variant="bodySmall"
+                    style={[
+                        styles.disclaimer,
+                        {
+                            color:
+                                theme.colors.onSecondaryContainer
+                        }
+                    ]}
+                >
+                    Always check the physical product packaging
+                    before consumption.
+                </Text>
+
+            </View>
+
+            {/* Displays operation errors. */}
             <FeedbackMessage message={error} />
+
             {/* Saves the updated allergy profile. */}
             <PrimaryButton
                 title="Save Allergies"

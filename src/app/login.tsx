@@ -12,13 +12,19 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
 import { FirebaseError } from 'firebase/app';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { loginUser } from '../services/authService';
 import { styles } from '../styles/login.styles';
+import AnimatedAuthBackground from '@/components/AnimatedAuthBackground';
+import AuthBranding from '@/components/AuthBranding';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 export default function LoginScreen() {
 
     const router = useRouter();
+    // Retrieves the central Material 3 theme.
+    const theme = useTheme();
 
     // Login form values.
     const [email, setEmail] = useState('');
@@ -86,83 +92,106 @@ export default function LoginScreen() {
     };
 
     return (
-        <ScreenContainer variant="auth">
+        <View style={styles.screen}>
 
-            {/* SafeBite branding */}
-            <Text style={styles.brand}>SafeBite</Text>
+            {/* Animated gradient background. */}
+            <AnimatedAuthBackground />
 
-            {/* Login heading */}
-            <ScreenHeader
-                title="Welcome back"
-                description="Sign in to access your SafeBite account."
-            />
-
-            {/* Email address */}
-            <FormInput
-                label="Email address"
-                placeholder="Enter your email"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                autoCorrect={false}
-                editable={!loading}
-            />
-
-            {/* Password input. */}
-            <FormInput
-                label="Password"
-                placeholder="Enter your password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoComplete="current-password"
-                autoCapitalize="none"
-                autoCorrect={false}
-                editable={!loading}
-            />
-
-            {/* Allows users to recover their account password. */}
-            <Pressable
-                onPress={() => router.push('/forgot-password')}
-                disabled={loading}
-                accessibilityRole="link"
-                style={styles.forgotPasswordContainer}
+            <ScreenContainer
+                style={styles.scrollView}
+                contentContainerStyle={styles.contentContainer}
             >
-                <Text style={styles.forgotPasswordText}>
-                    Forgot Password?
-                </Text>
-            </Pressable>
 
-            {/* Displays authentication errors. */}
-            <FeedbackMessage message={error} />
+                {/* Shared SafeBite branding. */}
+                <AuthBranding />
 
-            {/* Authenticates the user. */}
-            <PrimaryButton
-                title="Log In"
-                onPress={handleLogin}
-                loading={loading}
-            />
-            {/* Registration link */}
-            <View style={styles.registerContainer}>
-
-                <Text style={styles.registerText}>
-                    Don't have an account?
-                </Text>
-
-                <Pressable
-                    onPress={() => router.push('/register')}
-                    accessibilityRole="link"
-                    disabled={loading}
+                {/* Animated login form container. */}
+                <Animated.View
+                    entering={FadeInDown
+                        .duration(600)
+                        .reduceMotion(ReduceMotion.System)}
+                    style={[
+                        styles.loginCard,
+                        { backgroundColor: theme.colors.surface }
+                    ]}
                 >
-                    <Text style={styles.registerLink}>
-                        Register
-                    </Text>
-                </Pressable>
 
-            </View>
+                    {/* Login heading */}
+                    <ScreenHeader
+                        title="Welcome back"
+                        description="Sign in to access your SafeBite account."
+                    />
 
-        </ScreenContainer>
+                    {/* Email address */}
+                    <FormInput
+                        label="Email address"
+                        placeholder="Enter your email"
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoComplete="email"
+                        autoCorrect={false}
+                        editable={!loading}
+                    />
+
+                    {/* Password input. */}
+                    <FormInput
+                        label="Password"
+                        placeholder="Enter your password"
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                        autoComplete="current-password"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        editable={!loading}
+                    />
+
+                    {/* Allows users to recover their account password. */}
+                    <Button
+                        mode="text"
+                        onPress={() => router.push('/forgot-password')}
+                        disabled={loading}
+                        style={styles.forgotPasswordContainer}
+                        accessibilityRole="link"
+                    >
+                        Forgot Password?
+                    </Button>
+
+                    {/* Displays authentication errors. */}
+                    <FeedbackMessage message={error} />
+
+                    {/* Authenticates the user. */}
+                    <PrimaryButton
+                        title="Log In"
+                        onPress={handleLogin}
+                        loading={loading}
+                    />
+                    {/* Allows new users to create an account. */}
+                    <View style={styles.registerContainer}>
+
+                        <Text
+                            variant="bodyMedium"
+                            style={{ color: theme.colors.onSurfaceVariant }}
+                        >
+                            Don't have an account?
+                        </Text>
+
+                        <Button
+                            mode="text"
+                            onPress={() => router.push('/register')}
+                            disabled={loading}
+                            accessibilityRole="link"
+                        >
+                            Register
+                        </Button>
+                    </View>
+
+                </Animated.View>
+
+            </ScreenContainer>
+
+        </View>
     );
 }

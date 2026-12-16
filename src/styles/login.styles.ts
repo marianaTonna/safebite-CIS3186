@@ -1,58 +1,52 @@
 /**
  * Login Screen Styles
- * Defines the visual appearance of the SafeBite login screen.
+ * Defines the animated authentication layout
+ * and Material 3 login card.
  */
 
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-    // Main screen layout.
-    container: {
-        flexGrow: 1,
-        justifyContent: 'center',
-        padding: 24,
-        backgroundColor: Colours.background,
-        width: '100%',
-        maxWidth: 480,
-        alignSelf: 'center'
-    },
-    // SafeBite branding and screen headings.
-    brand: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: Colours.primary,
-        textAlign: 'center',
-        marginBottom: 30
-    },
-    registerContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        flexWrap: 'wrap',
-        marginTop: 24,
-        gap: 5
-    },
-    registerText: {
-        color: Colours.textSecondary,
-        fontSize: 14
-    },
-    // Registration navigation link.
-    registerLink: {
-        color: Colours.primary,
-        fontSize: 14,
-        fontWeight: '600'
+
+    //Main screen containing the animated background.
+    screen: {
+        flex: 1,
     },
 
-    // Positions the password recovery link.
+    //Allow the animated background to remain visible.
+    scrollView: {
+        backgroundColor: 'transparent',
+    },
+
+    //Responsive authentication layout.
+    contentContainer: {
+        padding: 0,
+        maxWidth: 480,
+        justifyContent: 'center',
+    },
+
+    //Rounded login form container.
+    loginCard: {
+        borderRadius: 32,
+        padding: 24,
+        paddingTop: 32,
+        marginHorizontal: 16,
+        marginBottom: 24,
+    },
+
+    //Position the password recovery button.
     forgotPasswordContainer: {
         alignSelf: 'flex-end',
         marginBottom: 16,
     },
 
-    // Styles the password recovery link.
-    forgotPasswordText: {
-        color: Colours.primary,
-        fontSize: 14,
-        fontWeight: '500',
+    //Group the registration prompt and button.
+    registerContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        marginTop: 16,
     },
+
 });

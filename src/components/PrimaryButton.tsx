@@ -1,60 +1,35 @@
-/**
- * Provides a reusable button with consistent styling,
- * loading indicators and disabled states.
- */
-
-import {
-    Pressable,
-    Text,
-    ActivityIndicator
-} from 'react-native';
-
-import { Colours } from '../constants/colours';
+import { Button } from 'react-native-paper';
 import { styles } from '../styles/primary-button.styles';
 
-// Defines the properties accepted by the component.
+// Defines the properties accepted by the reusable button.
 interface PrimaryButtonProps {
     title: string;
-    onPress: () => void | Promise<void>;
+    onPress: () => void;
     loading?: boolean;
     disabled?: boolean;
 }
 
+/**
+ * Reusable Material Design 3 button.
+ */
 export default function PrimaryButton({
     title,
     onPress,
     loading = false,
-    disabled = false
+    disabled = false,
 }: PrimaryButtonProps) {
-
-    //Prevent interaction when loading or disabled
-    const isDisabled = loading || disabled;
-
     return (
-        <Pressable
+        <Button
+            mode="contained"
             onPress={onPress}
-            disabled={isDisabled}
-            accessibilityRole="button"
+            loading={loading}
+            disabled={disabled || loading}
+            style={styles.button}
+            contentStyle={styles.content}
+            labelStyle={styles.label}
             accessibilityLabel={title}
-            accessibilityState={{
-                disabled: isDisabled,
-                busy: loading
-            }}
-            style={[
-                styles.button,
-                isDisabled && styles.buttonDisabled
-            ]}
         >
-            {/* Displays a loading indicator or button label */}
-            {loading ? (
-                <ActivityIndicator
-                    color={Colours.textOnPrimary}
-                />
-            ) : (
-                <Text style={styles.buttonText}>
-                    {title}
-                </Text>
-            )}
-        </Pressable>
+            {title}
+        </Button>
     );
 }

@@ -1,35 +1,47 @@
 /**
  * Registration Screen Styles
  *
- * Defines the visual appearance of the
- * SafeBite registration screen.
+ * Defines the animated registration layout
+ * and Material 3 form container.
  */
 
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-    brand: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: Colours.primary,
-        textAlign: 'center',
-        marginBottom: 30
+
+    //Main screen containing the animated background.
+    screen: {
+        flex: 1,
     },
-    label: {
-        fontSize: 14,
-        fontWeight: '600',
-        marginBottom: 8,
-        color: Colours.textLabel
+
+    //Allow the gradient background to remain visible.
+    scrollView: {
+        backgroundColor: 'transparent',
     },
-    input: {
-        borderWidth: 1,
-        borderColor: Colours.border,
-        borderRadius: 10,
-        padding: 14,
-        fontSize: 16,
-        color: Colours.textPrimary,
-        marginBottom: 18,
-        backgroundColor: Colours.inputBackground
-    }
+
+    //Responsive registration layout.
+    contentContainer: {
+        padding: 0,
+        maxWidth: 480,
+        justifyContent: 'center',
+    },
+
+    //Rounded registration form container.
+    registerCard: {
+        borderRadius: 32,
+        padding: 24,
+        paddingTop: 32,
+        marginHorizontal: 16,
+        marginBottom: 24,
+    },
+
+    // Group the login prompt and navigation button.
+    loginContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        marginTop: 16,
+    },
+
 });
