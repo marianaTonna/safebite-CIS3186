@@ -1,0 +1,9 @@
+# Installed backend dependencies
+node_modules/
+
+# Private environment variables
+.env
+.env.*
+
+# Firebase service account credentials
+serviceAccountKey*.json
