@@ -10,11 +10,10 @@ import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
-import { Colours } from '../constants/colours';
+import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Button, Checkbox, IconButton, Text, TextInput } from 'react-native-paper';
 import { useShoppingList } from '../hooks/useShoppingList';
 import {
     addManualItem,
@@ -89,16 +88,11 @@ export default function ShoppingListScreen() {
             <View key={item.id} style={styles.item}>
 
                 {/* Ticks the item off as bought. */}
-                <Pressable
-                    style={[styles.checkbox, item.checked && styles.checkedBox]}
+                <Checkbox.Android
+                    status={item.checked ? 'checked' : 'unchecked'}
                     onPress={() => runUpdate(() => setItemChecked(item.id, !item.checked))}
-                    accessibilityRole="checkbox"
                     accessibilityLabel={item.name}
-                    accessibilityState={{ checked: item.checked }}
-                    hitSlop={8}
-                >
-                    {item.checked && <Text style={styles.checkmark}>✓</Text>}
-                </Pressable>
+                />
 
                 {item.imageUrl && (
                     <Image
@@ -117,6 +111,7 @@ export default function ShoppingListScreen() {
                     accessibilityRole={item.barcode ? 'button' : 'text'}
                 >
                     <Text
+                        variant="bodyLarge"
                         style={[styles.itemName, item.checked && styles.itemNameChecked]}
                         numberOfLines={2}
                     >
@@ -124,21 +119,18 @@ export default function ShoppingListScreen() {
                     </Text>
 
                     {item.brand && (
-                        <Text style={styles.itemBrand} numberOfLines={1}>
+                        <Text variant="bodySmall" style={styles.itemBrand} numberOfLines={1}>
                             {item.brand}
                         </Text>
                     )}
                 </Pressable>
 
                 {/* Removes the item from the list. */}
-                <Pressable
+                <IconButton
+                    icon="trash-can-outline"
                     onPress={() => runUpdate(() => removeItem(item.id))}
-                    accessibilityRole="button"
                     accessibilityLabel={`Remove ${item.name}`}
-                    hitSlop={8}
-                >
-                    <Ionicons name="trash-outline" size={20} color={Colours.textSecondary} />
-                </Pressable>
+                />
             </View>
         );
     }
@@ -156,11 +148,11 @@ export default function ShoppingListScreen() {
             {/* Adds a new item. */}
             <View style={styles.addRow}>
                 <TextInput
+                    mode="outlined"
                     style={styles.addInput}
                     value={newItem}
                     onChangeText={setNewItem}
                     placeholder="Add an item, e.g. bread"
-                    placeholderTextColor={Colours.textSecondary}
                     returnKeyType="done"
                     onSubmitEditing={handleAdd}
                     editable={!adding}
@@ -168,21 +160,19 @@ export default function ShoppingListScreen() {
                     accessibilityLabel="New shopping list item"
                 />
 
-                <Pressable
-                    style={[styles.addButton, (!newItem.trim() || adding) && styles.addButtonDisabled]}
+                <IconButton
+                    icon="plus"
+                    mode="contained"
                     onPress={handleAdd}
                     disabled={!newItem.trim() || adding}
-                    accessibilityRole="button"
                     accessibilityLabel="Add item"
-                >
-                    <Ionicons name="add" size={24} color={Colours.textOnPrimary} />
-                </Pressable>
+                />
             </View>
 
             <FeedbackMessage message={error || loadError} />
 
             {loading ? (
-                <ActivityIndicator size="large" color={Colours.primary} style={styles.loading} />
+                <ActivityIndicator size="large" style={styles.loading} />
             ) : items.length === 0 ? (
                 <EmptyState
                     icon="cart-outline"
@@ -192,12 +182,12 @@ export default function ShoppingListScreen() {
             ) : (
                 <>
                     {/* Items still to buy. */}
-                    <Text style={styles.sectionTitle}>
+                    <Text variant="titleSmall" style={styles.sectionTitle}>
                         TO BUY ({remainingItems.length})
                     </Text>
 
                     {remainingItems.length === 0 ? (
-                        <Text style={styles.allDone}>Everything has been bought.</Text>
+                        <Text variant="bodyMedium" style={styles.allDone}>Everything has been bought.</Text>
                     ) : (
                         remainingItems.map(renderItem)
                     )}
@@ -206,17 +196,17 @@ export default function ShoppingListScreen() {
                     {checkedItems.length > 0 && (
                         <>
                             <View style={styles.checkedHeader}>
-                                <Text style={styles.sectionTitle}>
+                                <Text variant="titleSmall" style={styles.sectionTitle}>
                                     BOUGHT ({checkedItems.length})
                                 </Text>
 
-                                <Pressable
+                                <Button
+                                    mode="text"
                                     onPress={() => runUpdate(clearCheckedItems)}
-                                    accessibilityRole="button"
                                     accessibilityLabel="Clear bought items"
                                 >
-                                    <Text style={styles.clearText}>Clear bought</Text>
-                                </Pressable>
+                                    Clear bought
+                                </Button>
                             </View>
 
                             {checkedItems.map(renderItem)}

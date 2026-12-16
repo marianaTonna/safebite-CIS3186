@@ -17,15 +17,7 @@ export const styles = StyleSheet.create({
         marginBottom: 8,
     },
 
-    toolbarAction: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colours.primary,
-    },
-
     dateHeading: {
-        fontSize: 13,
-        fontWeight: '600',
         color: Colours.textSecondary,
         marginTop: 8,
         marginBottom: 8,

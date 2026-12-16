@@ -40,19 +40,15 @@ export const styles = StyleSheet.create({
     },
 
     productName: {
-        fontSize: 20,
-        fontWeight: '700',
         color: Colours.textPrimary,
     },
 
     productBrand: {
-        fontSize: 15,
         color: Colours.textSecondary,
         marginTop: 4,
     },
 
     barcode: {
-        fontSize: 12,
         color: Colours.textSecondary,
         marginTop: 4,
     },
@@ -63,38 +59,13 @@ export const styles = StyleSheet.create({
         marginBottom: 16,
     },
 
-    actionButton: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        borderWidth: 1,
-        borderColor: Colours.primary,
-        borderRadius: 10,
-        paddingVertical: 12,
-    },
-
-    actionButtonActive: {
-        backgroundColor: Colours.primaryLight,
-    },
-
-    actionText: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: Colours.primary,
-    },
-
     sectionTitle: {
-        fontSize: 14,
-        fontWeight: '600',
         color: Colours.textSecondary,
         marginTop: 8,
         marginBottom: 12,
     },
 
     hint: {
-        fontSize: 14,
         color: Colours.textSecondary,
         marginBottom: 12,
     },
@@ -104,10 +75,11 @@ export const styles = StyleSheet.create({
     },
 
     disclaimer: {
-        fontSize: 13,
         color: Colours.textSecondary,
-        lineHeight: 19,
         marginTop: 16,
         textAlign: 'center',
+    },
+    actionButton: {
+        flex: 1,
     },
 });

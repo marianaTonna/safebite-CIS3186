@@ -12,7 +12,8 @@ import ProductCard from '@/components/ProductCard';
 import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import { Colours } from '../constants/colours';
 import { useAuth } from '../context/AuthContext';
 import { useSavedProducts } from '../hooks/useSavedProducts';
@@ -104,24 +105,23 @@ export default function HistoryScreen() {
 
             {products.length > 0 && (
                 <View style={styles.toolbar}>
-                    <Pressable
+                    <Button
+                        mode="text"
                         onPress={handleClear}
+                        loading={clearing}
                         disabled={clearing}
-                        accessibilityRole="button"
                         accessibilityLabel="Clear history"
                     >
-                        <Text style={styles.toolbarAction}>
-                            {clearing ? 'Clearing...' : 'Clear history'}
-                        </Text>
-                    </Pressable>
+                        Clear history
+                    </Button>
                 </View>
             )}
 
             {loading ? (
-                <ActivityIndicator size="large" color={Colours.primary} style={styles.loading} />
+                <ActivityIndicator size="large" style={styles.loading} />
             ) : products.length === 0 ? (
                 <EmptyState
-                    icon="time-outline"
+                    icon="history"
                     title="No history yet"
                     message="Products you scan or view will appear here."
                 />
@@ -135,7 +135,7 @@ export default function HistoryScreen() {
                     return (
                         <View key={product.barcode}>
                             {showDate && (
-                                <Text style={styles.dateHeading}>{viewedDate.toUpperCase()}</Text>
+                                <Text variant="labelLarge" style={styles.dateHeading}>{viewedDate.toUpperCase()}</Text>
                             )}
 
                             <ProductCard

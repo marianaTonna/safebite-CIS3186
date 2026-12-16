@@ -3,7 +3,8 @@
  */
 
 import { Ionicons } from '@expo/vector-icons';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from 'react-native-paper';
 import { SafetyColours } from '../constants/safetyColours';
 import { styles } from '../styles/safety-badge.styles';
 import { ProductSafety } from '../types/product';
@@ -34,6 +35,7 @@ export default function SafetyBadge({ safety }: SafetyBadgeProps) {
             <Ionicons name={ICONS[safety.level]} size={14} color={colours.text} />
 
             <Text
+                variant="labelMedium"
                 style={[styles.text, { color: colours.text }]}
                 numberOfLines={2}
             >

@@ -12,7 +12,7 @@ import ProductCard from '@/components/ProductCard';
 import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { Colours } from '../constants/colours';
 import { useAuth } from '../context/AuthContext';
 import { useSavedProducts } from '../hooks/useSavedProducts';
@@ -58,7 +58,7 @@ export default function FavouritesScreen() {
             <FeedbackMessage message={error || loadError} />
 
             {loading ? (
-                <ActivityIndicator size="large" color={Colours.primary} style={styles.loading} />
+                <ActivityIndicator size="large" style={styles.loading} />
             ) : products.length === 0 ? (
                 <EmptyState
                     icon="heart-outline"

@@ -14,11 +14,11 @@ import FeedbackMessage from '@/components/FeedbackMessage';
 import ProductCard from '@/components/ProductCard';
 import SafetyBadge from '@/components/SafetyBadge';
 import ScreenContainer from '@/components/ScreenContainer';
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator, Button, Icon, Text } from 'react-native-paper';
 import { Colours } from '../../constants/colours';
 import { useAuth } from '../../context/AuthContext';
 import { useIsFavourite } from '../../hooks/useSavedProducts';
@@ -222,7 +222,7 @@ export default function ProductAlternativesScreen() {
     if (loadingProduct) {
         return (
             <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color={Colours.primary} />
+                <ActivityIndicator size="large" />
             </View>
         );
     }
@@ -261,20 +261,20 @@ export default function ProductAlternativesScreen() {
                     />
                 ) : (
                     <View style={[styles.productImage, styles.imagePlaceholder]}>
-                        <Ionicons name="fast-food-outline" size={40} color={Colours.textSecondary} />
+                        <Icon source="food" size={40} />
                     </View>
                 )}
 
                 <View style={styles.productDetails}>
-                    <Text style={styles.productName} accessibilityRole="header">
+                    <Text variant="titleLarge" style={styles.productName} accessibilityRole="header">
                         {product.name}
                     </Text>
 
                     {product.brand ? (
-                        <Text style={styles.productBrand}>{product.brand}</Text>
+                        <Text variant="bodyMedium" style={styles.productBrand}>{product.brand}</Text>
                     ) : null}
 
-                    <Text style={styles.barcode}>Barcode: {product.barcode}</Text>
+                    <Text variant="bodySmall" style={styles.barcode}>Barcode: {product.barcode}</Text>
 
                     <SafetyBadge safety={safety} />
                 </View>
@@ -282,47 +282,41 @@ export default function ProductAlternativesScreen() {
 
             {/* Favourite and shopping list actions. */}
             <View style={styles.actions}>
-                <Pressable
-                    style={[styles.actionButton, isFavourite && styles.actionButtonActive]}
+                <Button
+                    mode={isFavourite ? 'contained-tonal' : 'outlined'}
+                    icon={isFavourite ? 'heart' : 'heart-outline'}
+                    style={styles.actionButton}
                     onPress={toggleFavourite}
+                    loading={savingFavourite}
                     disabled={savingFavourite}
-                    accessibilityRole="button"
                     accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-                    accessibilityState={{ selected: isFavourite, busy: savingFavourite }}
                 >
-                    <Ionicons
-                        name={isFavourite ? 'heart' : 'heart-outline'}
-                        size={20}
-                        color={Colours.primary}
-                    />
-                    <Text style={styles.actionText}>
-                        {isFavourite ? 'Favourited' : 'Favourite'}
-                    </Text>
-                </Pressable>
+                    {isFavourite ? 'Favourited' : 'Favourite'}
+                </Button>
 
-                <Pressable
+                <Button
+                    mode="contained"
+                    icon="cart-outline"
                     style={styles.actionButton}
                     onPress={handleAddToList}
+                    loading={addingToList}
                     disabled={addingToList}
-                    accessibilityRole="button"
                     accessibilityLabel="Add to shopping list"
-                    accessibilityState={{ busy: addingToList }}
                 >
-                    <Ionicons name="cart-outline" size={20} color={Colours.primary} />
-                    <Text style={styles.actionText}>Add to List</Text>
-                </Pressable>
+                    Add to List
+                </Button>
             </View>
 
             <FeedbackMessage message={message} type="success" />
             <FeedbackMessage message={actionError} />
 
             {/* Alternative product recommendations. */}
-            <Text style={styles.sectionTitle}>
+            <Text variant="titleSmall" style={styles.sectionTitle}>
                 {safety.level === 'safe' ? 'SIMILAR SAFE PRODUCTS' : 'SAFER ALTERNATIVES'}
             </Text>
 
             {userAllergens.length === 0 && (
-                <Text style={styles.hint}>
+                <Text variant="bodyMedium" style={styles.hint}>
                     Add allergens to your profile to get personalised alternatives.
                 </Text>
             )}
@@ -330,14 +324,13 @@ export default function ProductAlternativesScreen() {
             {loadingAlternatives ? (
                 <ActivityIndicator
                     size="large"
-                    color={Colours.primary}
                     style={styles.alternativesLoading}
                 />
             ) : alternativesError ? (
                 <FeedbackMessage message={alternativesError} />
             ) : alternatives.length === 0 ? (
                 <EmptyState
-                    icon="leaf-outline"
+                    icon="leaf"
                     title="No alternatives found"
                     message="We couldn't find similar products without your allergens."
                 />
@@ -353,7 +346,7 @@ export default function ProductAlternativesScreen() {
             )}
 
             {/* Food safety reminder. */}
-            <Text style={styles.disclaimer}>
+            <Text variant="bodySmall" style={styles.disclaimer}>
                 Product information comes from Open Food Facts and may be incomplete.
                 Always check the physical product packaging before consumption.
             </Text>

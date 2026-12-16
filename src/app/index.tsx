@@ -8,11 +8,10 @@
 
 import ProductCard from '@/components/ProductCard';
 import ScreenContainer from '@/components/ScreenContainer';
-import { Ionicons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { Colours } from '../constants/colours';
+import { Pressable, View } from 'react-native';
+import { Avatar, Button, Card, Icon, Searchbar, Text } from 'react-native-paper';
 import { useAuth } from '../context/AuthContext';
 import { useSavedProducts } from '../hooks/useSavedProducts';
 import { useShoppingList } from '../hooks/useShoppingList';
@@ -27,7 +26,7 @@ const RECENT_PRODUCT_COUNT = 3;
 interface Shortcut {
     title: string;
     subtitle: string;
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: string;
     destination: Href;
 }
 
@@ -70,7 +69,7 @@ export default function HomeScreen() {
         {
             title: 'History',
             subtitle: 'Recently viewed',
-            icon: 'time-outline',
+            icon: 'history',
             destination: '/history'
         }
     ];
@@ -93,130 +92,115 @@ export default function HomeScreen() {
             {/* Greeting and profile shortcut. */}
             <View style={styles.header}>
                 <View style={styles.greeting}>
-                    <Text style={styles.greetingText}>
+                    <Text variant="bodyMedium" style={styles.greetingText}>
                         {firstName ? `Hi, ${firstName}` : 'Welcome'}
                     </Text>
 
-                    <Text style={styles.title} accessibilityRole="header">
+                    <Text variant="headlineMedium" style={styles.title} accessibilityRole="header">
                         SafeBite{isPremium ? '+' : ''}
                     </Text>
                 </View>
 
                 <Pressable
-                    style={styles.avatar}
                     onPress={() => router.push('/profile')}
                     accessibilityRole="button"
                     accessibilityLabel="My profile"
                 >
-                    <Text style={styles.avatarText}>{initial}</Text>
+                    <Avatar.Text size={44} label={initial} />
                 </Pressable>
             </View>
 
             {/* Allergy profile summary. */}
-            <Pressable
+            <Card
+                mode="contained"
                 style={styles.allergyCard}
                 onPress={() => router.push('/allergies')}
                 accessibilityRole="button"
                 accessibilityLabel="Edit my allergies"
             >
-                <Ionicons name="shield-checkmark-outline" size={26} color={Colours.primary} />
+                <View style={styles.cardRow}>
+                <Icon source="shield-check-outline" size={26} />
 
                 <View style={styles.allergyText}>
-                    <Text style={styles.allergyTitle}>
+                    <Text variant="titleSmall" style={styles.allergyTitle}>
                         {userAllergens.length > 0
                             ? `Avoiding ${userAllergens.length} ${userAllergens.length === 1 ? 'allergen' : 'allergens'}`
                             : 'Set up your allergy profile'}
                     </Text>
 
-                    <Text style={styles.allergyList} numberOfLines={2}>
+                    <Text variant="bodySmall" style={styles.allergyList} numberOfLines={2}>
                         {userAllergens.length > 0
                             ? formatAllergenList(userAllergens)
                             : 'Tell us what to avoid to get personalised results.'}
                     </Text>
                 </View>
 
-                <Text style={styles.linkText}>Edit ›</Text>
-            </Pressable>
+                <Text variant="labelLarge" style={styles.linkText}>Edit ›</Text>
+                </View>
+            </Card>
 
             {/* Product search. */}
-            <View style={styles.searchBox}>
-                <Ionicons name="search" size={20} color={Colours.textSecondary} />
-
-                <TextInput
-                    style={styles.searchInput}
-                    value={searchTerm}
-                    onChangeText={setSearchTerm}
-                    placeholder="Search for a product"
-                    placeholderTextColor={Colours.textSecondary}
-                    returnKeyType="search"
-                    onSubmitEditing={handleSearch}
-                    accessibilityLabel="Search for a product"
-                    maxLength={100}
-                />
-
-                <Pressable
-                    onPress={handleSearch}
-                    accessibilityRole="button"
-                    accessibilityLabel="Search"
-                    hitSlop={8}
-                >
-                    <Ionicons name="arrow-forward-circle" size={28} color={Colours.primary} />
-                </Pressable>
-            </View>
+            <Searchbar
+                style={styles.searchBox}
+                value={searchTerm}
+                onChangeText={setSearchTerm}
+                placeholder="Search for a product"
+                onSubmitEditing={handleSearch}
+                onIconPress={handleSearch}
+                accessibilityLabel="Search for a product"
+                maxLength={100}
+            />
 
             {/* Shortcuts to the user's lists. */}
             <View style={styles.shortcuts}>
                 {shortcuts.map(shortcut => (
-                    <Pressable
+                    <Card
                         key={shortcut.title}
-                        style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
+                        mode="outlined"
+                        style={styles.shortcut}
                         onPress={() => router.push(shortcut.destination)}
                         accessibilityRole="button"
                         accessibilityLabel={`${shortcut.title}, ${shortcut.subtitle}`}
                     >
-                        <Ionicons name={shortcut.icon} size={26} color={Colours.primary} />
-                        <Text style={styles.shortcutTitle}>{shortcut.title}</Text>
-                        <Text style={styles.shortcutSubtitle}>{shortcut.subtitle}</Text>
-                    </Pressable>
+                        <View style={styles.shortcutContent}>
+                            <Icon source={shortcut.icon} size={26} />
+                            <Text variant="labelLarge">{shortcut.title}</Text>
+                            <Text variant="bodySmall">{shortcut.subtitle}</Text>
+                        </View>
+                    </Card>
                 ))}
             </View>
 
             {/* SafeBite+ promotion for free users. */}
             {!isPremium && (
-                <Pressable
-                    style={styles.premiumCard}
+                <Button
+                    mode="contained"
+                    icon="star"
+                    style={styles.premiumButton}
                     onPress={() => router.push('/subscription')}
-                    accessibilityRole="button"
                     accessibilityLabel="Learn about SafeBite+"
                 >
-                    <Ionicons name="star" size={22} color={Colours.textOnPrimary} />
-
-                    <View style={styles.premiumText}>
-                        <Text style={styles.premiumTitle}>Upgrade to SafeBite+</Text>
-                        <Text style={styles.premiumSubtitle}>Unlock premium features.</Text>
-                    </View>
-
-                    <Ionicons name="chevron-forward" size={20} color={Colours.textOnPrimary} />
-                </Pressable>
+                    Upgrade to SafeBite+
+                </Button>
             )}
 
             {/* Recently viewed products. */}
             <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>RECENTLY VIEWED</Text>
+                <Text variant="titleSmall" style={styles.sectionTitle}>RECENTLY VIEWED</Text>
 
                 {recentProducts.length > 0 && (
-                    <Pressable
+                    <Button
+                        mode="text"
                         onPress={() => router.push('/history')}
-                        accessibilityRole="button"
                         accessibilityLabel="See all history"
                     >
-                        <Text style={styles.linkText}>See all ›</Text>
-                    </Pressable>
+                        See all
+                    </Button>
                 )}
             </View>
 
             {recentProducts.length === 0 ? (
-                <Text style={styles.emptyText}>
+                <Text variant="bodyMedium" style={styles.emptyText}>
                     Products you scan or search for will appear here.
                 </Text>
             ) : (

@@ -7,27 +7,12 @@ import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
 
-    card: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: Colours.background,
-        borderWidth: 1,
-        borderColor: Colours.border,
-        borderRadius: 12,
-        marginBottom: 10,
-        overflow: 'hidden',
-    },
-
     content: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
         padding: 12,
         gap: 12,
-    },
-
-    pressed: {
-        backgroundColor: Colours.inputBackground,
     },
 
     image: {
@@ -48,18 +33,24 @@ export const styles = StyleSheet.create({
     },
 
     name: {
-        fontSize: 15,
-        fontWeight: '600',
         color: Colours.textPrimary,
     },
 
     brand: {
-        fontSize: 13,
         color: Colours.textSecondary,
         marginTop: 2,
     },
+    card: {
+        marginBottom: 10,
+        overflow: 'hidden',
+    },
 
-    actionButton: {
-        padding: 14,
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+
+    pressed: {
+        opacity: 0.7,
     },
 });

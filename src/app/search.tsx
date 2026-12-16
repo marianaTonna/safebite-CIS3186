@@ -12,11 +12,10 @@ import PrimaryButton from '@/components/PrimaryButton';
 import ProductCard from '@/components/ProductCard';
 import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Switch, Text, TextInput, View } from 'react-native';
-import { Colours } from '../constants/colours';
+import { View } from 'react-native';
+import { ActivityIndicator, Searchbar, Switch, Text } from 'react-native-paper';
 import { useAuth } from '../context/AuthContext';
 import { searchProducts } from '../services/productService';
 import { styles } from '../styles/search.styles';
@@ -164,52 +163,24 @@ export default function SearchScreen() {
             />
 
             {/* Search input. */}
-            <View style={styles.searchRow}>
-                <View style={styles.searchBox}>
-                    <Ionicons name="search" size={20} color={Colours.textSecondary} />
-
-                    <TextInput
-                        style={styles.searchInput}
-                        value={searchTerm}
-                        onChangeText={setSearchTerm}
-                        placeholder="e.g. oat milk, cereal, pasta"
-                        placeholderTextColor={Colours.textSecondary}
-                        returnKeyType="search"
-                        onSubmitEditing={() => runSearch(searchTerm, filtering)}
-                        accessibilityLabel="Search products"
-                        autoCorrect={false}
-                        maxLength={100}
-                    />
-
-                    {searchTerm.length > 0 && (
-                        <Pressable
-                            onPress={() => setSearchTerm('')}
-                            accessibilityRole="button"
-                            accessibilityLabel="Clear search"
-                            hitSlop={8}
-                        >
-                            <Ionicons name="close-circle" size={20} color={Colours.textSecondary} />
-                        </Pressable>
-                    )}
-                </View>
-
-                <Pressable
-                    style={styles.searchButton}
-                    onPress={() => runSearch(searchTerm, filtering)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Search"
-                    disabled={loading}
-                >
-                    <Text style={styles.searchButtonText}>Search</Text>
-                </Pressable>
-            </View>
+            <Searchbar
+                style={styles.searchBox}
+                value={searchTerm}
+                onChangeText={setSearchTerm}
+                placeholder="e.g. oat milk, cereal, pasta"
+                onSubmitEditing={() => runSearch(searchTerm, filtering)}
+                onIconPress={() => runSearch(searchTerm, filtering)}
+                accessibilityLabel="Search products"
+                autoCorrect={false}
+                maxLength={100}
+            />
 
             {/* Allergy profile filter. */}
             <View style={styles.filterRow}>
                 <View style={styles.filterText}>
-                    <Text style={styles.filterLabel}>Hide products with my allergens</Text>
+                    <Text variant="titleSmall" style={styles.filterLabel}>Hide products with my allergens</Text>
 
-                    <Text style={styles.filterDescription}>
+                    <Text variant="bodySmall" style={styles.filterDescription}>
                         {userAllergens.length > 0
                             ? `Avoiding: ${formatAllergenList(userAllergens)}`
                             : 'You have no allergens saved in your profile.'}
@@ -220,7 +191,6 @@ export default function SearchScreen() {
                     value={filtering}
                     onValueChange={toggleSafeOnly}
                     disabled={userAllergens.length === 0 || loading}
-                    trackColor={{ true: Colours.primary, false: Colours.border }}
                     accessibilityLabel="Hide products with my allergens"
                 />
             </View>
@@ -231,12 +201,11 @@ export default function SearchScreen() {
             {loading ? (
                 <ActivityIndicator
                     size="large"
-                    color={Colours.primary}
                     style={styles.loading}
                 />
             ) : submittedTerm && results.length === 0 && !error ? (
                 <EmptyState
-                    icon="search-outline"
+                    icon="magnify"
                     title="No products found"
                     message={filtering
                         ? 'Try a different search, or turn off the allergy filter.'
@@ -244,7 +213,7 @@ export default function SearchScreen() {
                 />
             ) : results.length > 0 ? (
                 <>
-                    <Text style={styles.resultCount}>
+                    <Text variant="titleSmall" style={styles.resultCount}>
                         {totalCount.toLocaleString()} {totalCount === 1 ? 'product' : 'products'} found
                         {filtering ? ' without your allergens' : ''}
                     </Text>
@@ -268,14 +237,14 @@ export default function SearchScreen() {
                 </>
             ) : (
                 <EmptyState
-                    icon="nutrition-outline"
+                    icon="food-apple-outline"
                     title="Search for a product"
                     message="Results are checked against your allergy profile."
                 />
             )}
 
             {/* Food safety reminder. */}
-            <Text style={styles.disclaimer}>
+            <Text variant="bodySmall" style={styles.disclaimer}>
                 Product information comes from Open Food Facts and may be incomplete.
                 Always check the physical product packaging before consumption.
             </Text>

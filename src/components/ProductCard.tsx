@@ -3,9 +3,9 @@
  * safety status. Supports an optional action button, e.g. remove.
  */
 
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Card, Icon, IconButton, Text } from 'react-native-paper';
 import { Colours } from '../constants/colours';
 import { styles } from '../styles/product-card.styles';
 import { Product, SavedProduct } from '../types/product';
@@ -13,7 +13,7 @@ import { getProductSafety } from '../utils/productSafety';
 import SafetyBadge from './SafetyBadge';
 
 interface ProductCardAction {
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: string;
     label: string;
     onPress: () => void;
     colour?: string;
@@ -37,7 +37,8 @@ export default function ProductCard({
     const safety = getProductSafety(product, userAllergens);
 
     return (
-        <View style={styles.card}>
+        <Card mode="outlined" style={styles.card}>
+            <View style={styles.row}>
 
             {/* Opens the product. */}
             <Pressable
@@ -56,22 +57,18 @@ export default function ProductCard({
                     />
                 ) : (
                     <View style={[styles.image, styles.imagePlaceholder]}>
-                        <Ionicons
-                            name="fast-food-outline"
-                            size={26}
-                            color={Colours.textSecondary}
-                        />
+                        <Icon source="food" size={26} />
                     </View>
                 )}
 
                 {/* Product details and safety status. */}
                 <View style={styles.details}>
-                    <Text style={styles.name} numberOfLines={2}>
+                    <Text variant="titleSmall" style={styles.name} numberOfLines={2}>
                         {product.name}
                     </Text>
 
                     {product.brand ? (
-                        <Text style={styles.brand} numberOfLines={1}>
+                        <Text variant="bodySmall" style={styles.brand} numberOfLines={1}>
                             {product.brand}
                         </Text>
                     ) : null}
@@ -82,20 +79,14 @@ export default function ProductCard({
 
             {/* Optional action, e.g. remove from favourites. */}
             {action && (
-                <Pressable
-                    style={styles.actionButton}
-                    onPress={action.onPress}
-                    accessibilityRole="button"
+                <IconButton
+                    icon={action.icon}
+                    iconColor={action.colour}
                     accessibilityLabel={action.label}
-                    hitSlop={8}
-                >
-                    <Ionicons
-                        name={action.icon}
-                        size={22}
-                        color={action.colour ?? Colours.textSecondary}
-                    />
-                </Pressable>
+                    onPress={action.onPress}
+                />
             )}
-        </View>
+            </View>
+        </Card>
     );
 }

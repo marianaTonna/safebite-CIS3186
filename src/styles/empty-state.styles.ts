@@ -15,16 +15,12 @@ export const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 16,
-        fontWeight: '600',
         color: Colours.textPrimary,
         textAlign: 'center',
     },
 
     message: {
-        fontSize: 14,
         color: Colours.textSecondary,
         textAlign: 'center',
-        lineHeight: 20,
     },
 });
