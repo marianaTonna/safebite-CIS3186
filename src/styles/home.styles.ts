@@ -1,94 +1,31 @@
-/**
- * Defines the appearance of the home screen.
- */
-
 import { StyleSheet } from 'react-native';
-import { Colours } from '../constants/colours';
-
-export const styles = StyleSheet.create({
-
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 20,
-    },
-
-    greeting: {
-        flex: 1,
-    },
-
-    greetingText: {
-        color: Colours.textSecondary,
-    },
-
-    title: {
-        color: Colours.primary,
-    },
-
-    allergyText: {
-        flex: 1,
-    },
-
-    allergyTitle: {
-        color: Colours.textPrimary,
-    },
-
-    allergyList: {
-        color: Colours.textSecondary,
-        marginTop: 2,
-    },
-
-    shortcuts: {
-        flexDirection: 'row',
-        gap: 10,
-        marginBottom: 16,
-    },
-
-    sectionHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 12,
-    },
-
-    sectionTitle: {
-        color: Colours.textSecondary,
-    },
-
-    emptyText: {
-        color: Colours.textSecondary,
-    },
-    allergyCard: {
-        marginBottom: 16,
-    },
-
-    cardRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
+import { Colours as c } from '../constants/colours';
+export const ui = StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    grow: { flex: 1 },
+    stack: { gap: 16 },
+    panel: {
         padding: 16,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: c.border,
+        backgroundColor: c.surface,
+        gap: 10,
     },
-
-    linkText: {
-        color: Colours.primary,
+    hero: { backgroundColor: c.primary, borderRadius: 24, padding: 18, gap: 10 },
+    white: { color: c.surface },
+    title: { color: c.secondary, fontSize: 24, fontWeight: '700' },
+    bold: { fontWeight: '700' },
+    tag: {
+        backgroundColor: c.primaryLight,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 22,
+        fontWeight: '600',
+        fontSize: 12,
     },
-
-    searchBox: {
-        backgroundColor: Colours.primaryLight,
-        marginBottom: 16,
-    },
-
-    shortcut: {
-        flex: 1,
-    },
-
-    shortcutContent: {
-        padding: 12,
-        gap: 4,
-    },
-
-    premiumButton: {
-        marginBottom: 20,
-    },
+    center: { textAlign: 'center' },
+    search: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
+    round: { margin: 0, backgroundColor: c.surface, borderColor: c.border, borderWidth: 1 },
 });

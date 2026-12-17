@@ -16,6 +16,8 @@ import { syncUserEmail } from '../services/userService';
  * Defines the information and functionality available through the authentication context.
  */
 interface AuthContextType {
+    setupUid: string | null;
+    setSetupUid: (uid: string | null) => void;
     user: User | null;
     userProfile: SafeBiteUser | null;
     loading: boolean;
@@ -24,25 +26,18 @@ interface AuthContextType {
 }
 
 // Creates the shared authentication context.
-const AuthContext = createContext<AuthContextType | undefined>(
-    undefined
-);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /**
  * Provides authentication information to all components within the application.
  */
-export function AuthProvider({
-    children
-}: {
-    children: ReactNode
-}) {
-
+export function AuthProvider({ children }: { children: ReactNode }) {
     // Stores the currently authenticated Firebase user.
+    const [setupUid, setSetupUid] = useState<string | null>(null);
     const [user, setUser] = useState<User | null>(null);
 
     // Stores the user's Firestore profile.
-    const [userProfile, setUserProfile] =
-        useState<SafeBiteUser | null>(null);
+    const [userProfile, setUserProfile] = useState<SafeBiteUser | null>(null);
 
     // Tracks authentication and profile loading.
     const [loading, setLoading] = useState(true);
@@ -51,7 +46,6 @@ export function AuthProvider({
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-
         // Stores the active Firestore listener.
         let unsubscribeProfile: (() => void) | undefined;
 
@@ -63,7 +57,6 @@ export function AuthProvider({
         const unsubscribeAuth = onAuthStateChanged(
             auth,
             (firebaseUser) => {
-
                 // Remove the previous user's profile listener.
                 unsubscribeProfile?.();
 
@@ -77,19 +70,13 @@ export function AuthProvider({
                 setLoading(true);
 
                 if (firebaseUser) {
-
                     // Reference the authenticated user's document.
-                    const userRef = doc(
-                        db,
-                        'users',
-                        firebaseUser.uid
-                    );
+                    const userRef = doc(db, 'users', firebaseUser.uid);
 
                     // Listen for real-time profile changes.
                     unsubscribeProfile = onSnapshot(
                         userRef,
                         (snapshot) => {
-
                             if (snapshot.exists()) {
                                 // Retrieves the user's Firestore profile.
                                 const profile = snapshot.data() as SafeBiteUser;
@@ -107,23 +94,16 @@ export function AuthProvider({
                                     firebaseUser.email !== profile.email &&
                                     auth.currentUser?.uid === firebaseUser.uid
                                 ) {
-
                                     //Prevent repeated synchronisation attempts.
                                     emailSyncAttempted = true;
 
                                     //Sync the verified email with Firestore.
                                     syncUserEmail().catch((syncError) => {
-
                                         //Handles synchronisation failures without interrupting the authentication session
-                                        console.error(
-                                            'Email synchronisation failed:',
-                                            syncError
-                                        );
+                                        console.error('Email synchronisation failed:', syncError);
                                     });
                                 }
-
                             } else {
-
                                 // The profile may still be
                                 // initialising during registration.
                                 setUserProfile(null);
@@ -132,19 +112,14 @@ export function AuthProvider({
                             setLoading(false);
                         },
                         (profileError) => {
-
                             // Handle profile retrieval failures.
-                            console.error(
-                                'Profile retrieval failed:',
-                                profileError.code
-                            );
+                            console.error('Profile retrieval failed:', profileError.code);
 
                             setUserProfile(null);
                             setError('Unable to load user profile.');
                             setLoading(false);
-                        }
+                        },
                     );
-
                 } else {
                     // No user is currently authenticated.
                     setLoading(false);
@@ -157,7 +132,7 @@ export function AuthProvider({
                 setUserProfile(null);
                 setError('Unable to verify authentication.');
                 setLoading(false);
-            }
+            },
         );
 
         //Remove listeners when the provider unmounts.
@@ -165,7 +140,6 @@ export function AuthProvider({
             unsubscribeAuth();
             unsubscribeProfile?.();
         };
-
     }, []);
 
     /**
@@ -177,7 +151,7 @@ export function AuthProvider({
 
     return (
         <AuthContext.Provider
-            value={{ user, userProfile, loading, error, logout }}
+            value={{ setupUid, setSetupUid, user, userProfile, loading, error, logout }}
         >
             {children}
         </AuthContext.Provider>
@@ -189,14 +163,11 @@ export function AuthProvider({
  * the shared authentication context.
  */
 export function useAuth() {
-
     const context = useContext(AuthContext);
 
     // Ensure the hook is used within the provider.
     if (context === undefined) {
-        throw new Error(
-            'useAuth must be used within an AuthProvider.'
-        );
+        throw new Error('useAuth must be used within an AuthProvider.');
     }
 
     return context;
