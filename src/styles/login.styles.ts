@@ -7,7 +7,6 @@
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-
     //Main screen containing the animated background.
     screen: {
         flex: 1,
@@ -22,14 +21,14 @@ export const styles = StyleSheet.create({
     contentContainer: {
         padding: 0,
         maxWidth: 480,
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
     },
 
     //Rounded login form container.
     loginCard: {
-        borderRadius: 32,
-        padding: 24,
-        paddingTop: 32,
+        borderRadius: 18,
+        padding: 16,
+        paddingTop: 18,
         marginHorizontal: 16,
         marginBottom: 24,
     },
@@ -48,5 +47,4 @@ export const styles = StyleSheet.create({
         flexWrap: 'wrap',
         marginTop: 16,
     },
-
 });
