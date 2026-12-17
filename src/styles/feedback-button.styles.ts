@@ -2,22 +2,15 @@ import { StyleSheet } from 'react-native';
 import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-    fab: {
-        position: 'absolute',
-        right: 20,
-        bottom: 40,
-        backgroundColor: Colours.primary,
-    },
-
     popup: {
-        backgroundColor: Colours.background,
+        backgroundColor: Colours.surface,
         padding: 24,
-        borderRadius: 16,
-        width: '88%',
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        width: '100%',
         maxWidth: 480,
         alignSelf: 'center',
-        marginTop: 80,
-        marginBottom: 'auto',
+        maxHeight: '95%',
     },
 
     title: {
