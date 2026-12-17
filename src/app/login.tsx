@@ -16,12 +16,10 @@ import { View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { loginUser } from '../services/authService';
 import { styles } from '../styles/login.styles';
-import AnimatedAuthBackground from '@/components/AnimatedAuthBackground';
 import AuthBranding from '@/components/AuthBranding';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 export default function LoginScreen() {
-
     const router = useRouter();
     // Retrieves the central Material 3 theme.
     const theme = useTheme();
@@ -39,7 +37,6 @@ export default function LoginScreen() {
      * the user through Firebase.
      */
     const handleLogin = async () => {
-
         setError('');
 
         // Validate required fields.
@@ -51,15 +48,11 @@ export default function LoginScreen() {
         setLoading(true);
 
         try {
-
             // Authenticate the existing user.
             await loginUser(email, password);
         } catch (err: unknown) {
-
             if (err instanceof FirebaseError) {
-
                 switch (err.code) {
-
                     case 'auth/invalid-credential':
                     case 'auth/user-not-found':
                     case 'auth/wrong-password':
@@ -81,41 +74,30 @@ export default function LoginScreen() {
                     default:
                         setError('Unable to log in. Please try again.');
                 }
-
             } else {
                 setError('An unexpected error occurred.');
             }
-
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <View style={styles.screen}>
-
+        <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
             {/* Animated gradient background. */}
-            <AnimatedAuthBackground />
 
             <ScreenContainer
                 style={styles.scrollView}
                 contentContainerStyle={styles.contentContainer}
             >
-
                 {/* Shared SafeBite branding. */}
                 <AuthBranding />
 
                 {/* Animated login form container. */}
                 <Animated.View
-                    entering={FadeInDown
-                        .duration(600)
-                        .reduceMotion(ReduceMotion.System)}
-                    style={[
-                        styles.loginCard,
-                        { backgroundColor: theme.colors.surface }
-                    ]}
+                    entering={FadeInDown.duration(600).reduceMotion(ReduceMotion.System)}
+                    style={[styles.loginCard, { backgroundColor: theme.colors.surface }]}
                 >
-
                     {/* Login heading */}
                     <ScreenHeader
                         title="Welcome back"
@@ -163,19 +145,11 @@ export default function LoginScreen() {
                     <FeedbackMessage message={error} />
 
                     {/* Authenticates the user. */}
-                    <PrimaryButton
-                        title="Log In"
-                        onPress={handleLogin}
-                        loading={loading}
-                    />
+                    <PrimaryButton title="Log In" onPress={handleLogin} loading={loading} />
                     {/* Allows new users to create an account. */}
                     <View style={styles.registerContainer}>
-
-                        <Text
-                            variant="bodyMedium"
-                            style={{ color: theme.colors.onSurfaceVariant }}
-                        >
-                            Don't have an account?
+                        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                            Don&apos;t have an account?
                         </Text>
 
                         <Button
@@ -187,11 +161,8 @@ export default function LoginScreen() {
                             Register
                         </Button>
                     </View>
-
                 </Animated.View>
-
             </ScreenContainer>
-
         </View>
     );
 }

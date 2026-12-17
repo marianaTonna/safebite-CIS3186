@@ -12,17 +12,18 @@ import { FirebaseError } from 'firebase/app';
 import PrimaryButton from '@/components/PrimaryButton';
 import ScreenHeader from '@/components/ScreenHeader';
 import FormInput from '@/components/FormInput';
+import { useAuth } from '../context/AuthContext';
 import { registerUser } from '../services/authService';
 import { styles } from '../styles/register.styles';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import ScreenContainer from '@/components/ScreenContainer';
-import AnimatedAuthBackground from '@/components/AnimatedAuthBackground';
 import AuthBranding from '@/components/AuthBranding';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 export default function RegisterScreen() {
     //Provide navigation and Material 3 theme colours.
     const router = useRouter();
+    const { setSetupUid } = useAuth();
     const theme = useTheme();
 
     //Registration form values
@@ -40,16 +41,10 @@ export default function RegisterScreen() {
      * a new SafeBite account.
      */
     const handleRegister = async () => {
-
         setError('');
 
         // Check that all required fields are completed.
-        if (
-            !fullName.trim() ||
-            !email.trim() ||
-            !password ||
-            !confirmPassword
-        ) {
+        if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
             setError('Please complete all fields.');
             return;
         }
@@ -69,17 +64,13 @@ export default function RegisterScreen() {
         setLoading(true);
 
         try {
-
             // Create the Firebase user account.
-            await registerUser(fullName, email, password);
-
+            const account = await registerUser(fullName, email, password);
+            setSetupUid(account.uid);
         } catch (err: unknown) {
-
             // Handle Firebase authentication errors.
             if (err instanceof FirebaseError) {
-
                 switch (err.code) {
-
                     case 'auth/email-already-in-use':
                         setError('An account with this email already exists.');
                         break;
@@ -99,41 +90,36 @@ export default function RegisterScreen() {
                     default:
                         setError('Unable to create account. Please try again.');
                 }
-
             } else {
                 setError('An unexpected error occurred.');
             }
-
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <View style={styles.screen}>
-
+        <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
             {/* Animated gradient background. */}
-            <AnimatedAuthBackground />
 
             <ScreenContainer
                 style={styles.scrollView}
                 contentContainerStyle={styles.contentContainer}
             >
-
                 {/* Shared SafeBite branding. */}
                 <AuthBranding />
+                <View style={{ marginHorizontal: 16 }}>
+                    <ScreenHeader
+                        title="Create your profile"
+                        description="Save your allergen preferences and sync your shopping list."
+                    />
+                </View>
 
                 {/* Animated registration form. */}
                 <Animated.View
-                    entering={FadeInDown
-                        .duration(600)
-                        .reduceMotion(ReduceMotion.System)}
-                    style={[
-                        styles.registerCard,
-                        { backgroundColor: theme.colors.surface }
-                    ]}
+                    entering={FadeInDown.duration(600).reduceMotion(ReduceMotion.System)}
+                    style={[styles.registerCard, { backgroundColor: theme.colors.surface }]}
                 >
-
                     {/* Full name */}
                     <FormInput
                         label="Full name"
@@ -185,18 +171,14 @@ export default function RegisterScreen() {
 
                     {/* Creates a new SafeBite account. */}
                     <PrimaryButton
-                        title="Register"
+                        title="Continue to allergy setup"
                         onPress={handleRegister}
                         loading={loading}
                     />
 
                     {/* Allows existing users to return to the login screen. */}
                     <View style={styles.loginContainer}>
-
-                        <Text
-                            variant="bodyMedium"
-                            style={{ color: theme.colors.onSurfaceVariant }}
-                        >
+                        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
                             Already have an account?
                         </Text>
 

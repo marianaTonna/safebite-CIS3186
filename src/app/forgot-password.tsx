@@ -11,7 +11,6 @@ import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useState } from 'react';
 import { resetPassword } from '../services/authService';
-import AnimatedAuthBackground from '@/components/AnimatedAuthBackground';
 import AuthBranding from '@/components/AuthBranding';
 import { View } from 'react-native';
 import { useTheme } from 'react-native-paper';
@@ -38,7 +37,6 @@ export default function ForgotPasswordScreen() {
      * Validates the email address and request a password reset link through Firebase.
      */
     async function handleResetPassword() {
-
         //Prevent duplicate requests
         if (loading || submitted) {
             return;
@@ -58,22 +56,17 @@ export default function ForgotPasswordScreen() {
         setLoading(true);
 
         try {
-
             //Request a password reset email
             await resetPassword(email);
 
             //Displays the confirmation screen
             setSubmitted(true);
-
         } catch (err: unknown) {
-
             //Retrieve the Firebase error code
             const code = (err as { code?: string })?.code;
 
             switch (code) {
-
                 case 'auth/user-not-found':
-
                     //Prevent disclosure of registered accounts
                     setSubmitted(true);
                     break;
@@ -83,25 +76,17 @@ export default function ForgotPasswordScreen() {
                     break;
 
                 case 'auth/too-many-requests':
-                    setError(
-                        'Too many attempts. Please try again later.'
-                    );
+                    setError('Too many attempts. Please try again later.');
                     break;
 
                 case 'auth/network-request-failed':
-                    setError(
-                        'Please check your internet connection.'
-                    );
+                    setError('Please check your internet connection.');
                     break;
 
                 default:
-                    setError(
-                        'Unable to request a password reset. Please try again.'
-                    );
+                    setError('Unable to request a password reset. Please try again.');
             }
-
         } finally {
-
             //Reset the loading state
             setLoading(false);
         }
@@ -110,28 +95,20 @@ export default function ForgotPasswordScreen() {
     //Display confirmation after submitting the request
     if (submitted) {
         return (
-            <View style={styles.screen}>
-
+            <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
                 {/* Animated gradient background. */}
-                <AnimatedAuthBackground />
 
                 <ScreenContainer
                     style={styles.scrollView}
                     contentContainerStyle={styles.contentContainer}
                 >
-
                     {/* Shared SafeBite branding. */}
                     <AuthBranding />
 
                     {/* Animated password recovery card. */}
                     <Animated.View
-                        entering={FadeInDown
-                            .duration(600)
-                            .reduceMotion(ReduceMotion.System)}
-                        style={[
-                            styles.recoveryCard,
-                            { backgroundColor: theme.colors.surface }
-                        ]}
+                        entering={FadeInDown.duration(600).reduceMotion(ReduceMotion.System)}
+                        style={[styles.recoveryCard, { backgroundColor: theme.colors.surface }]}
                     >
                         <ScreenHeader
                             title="Check Your Inbox"
@@ -147,49 +124,32 @@ export default function ForgotPasswordScreen() {
                         />
 
                         {/* Returns the user to the login screen. */}
-                        <BackLink
-                            label="Return to Login"
-                            destination="/login"
-                        />
-
+                        <BackLink label="Return to Login" destination="/login" />
                     </Animated.View>
-
                 </ScreenContainer>
-
-            </View>);
+            </View>
+        );
     }
 
     //Display the password reset request form
     return (
-        <View style={styles.screen}>
-
+        <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
             {/* Animated gradient background. */}
-            <AnimatedAuthBackground />
 
             <ScreenContainer
                 style={styles.scrollView}
                 contentContainerStyle={styles.contentContainer}
             >
-
                 {/* Shared SafeBite branding. */}
                 <AuthBranding />
 
                 {/* Animated password recovery card. */}
                 <Animated.View
-                    entering={FadeInDown
-                        .duration(600)
-                        .reduceMotion(ReduceMotion.System)}
-                    style={[
-                        styles.recoveryCard,
-                        { backgroundColor: theme.colors.surface }
-                    ]}
+                    entering={FadeInDown.duration(600).reduceMotion(ReduceMotion.System)}
+                    style={[styles.recoveryCard, { backgroundColor: theme.colors.surface }]}
                 >
                     {/* Navigation back to the login screen. */}
-                    <BackLink
-                        label="Back to Login"
-                        destination="/login"
-                        disabled={loading}
-                    />
+                    <BackLink label="Back to Login" destination="/login" disabled={loading} />
 
                     {/* Screen heading and instructions. */}
                     <ScreenHeader
@@ -219,10 +179,8 @@ export default function ForgotPasswordScreen() {
                         onPress={handleResetPassword}
                         loading={loading}
                     />
-
                 </Animated.View>
-
             </ScreenContainer>
-
-        </View>);
+        </View>
+    );
 }
