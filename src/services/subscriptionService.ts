@@ -4,12 +4,18 @@
  */
 
 import { auth } from '../config/firebase';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 
-//Define the local SafeBite backend address.
-const BACKEND_URL = 'http://localhost:3000';
-
-//Define the local backend address
-const API_BASE_URL = 'http://127.0.0.1:3000';
+// Only opt in for native development. Keep browser and release defaults.
+const expoAddress = __DEV__ && Platform.OS !== 'web' && process.env.EXPO_PUBLIC_MOBILE_PROXY === '1'
+    ? Constants.expoConfig?.hostUri
+    : undefined;
+const mobileUrl = expoAddress && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)[\d.]+:\d+$/.test(expoAddress)
+    ? `http://${expoAddress}/safebite-dev`
+    : undefined;
+const BACKEND_URL = mobileUrl || 'http://localhost:3000';
+const API_BASE_URL = mobileUrl || 'http://127.0.0.1:3000';
 
 /**
  * Tests whether the backend can authenticate

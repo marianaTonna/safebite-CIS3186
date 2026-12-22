@@ -59,6 +59,19 @@ const PORT = process.env.PORT || 3000;
 // Defines the frontend URL for Stripe Checkout redirects.
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
+// Only accept a local Expo return address from the development proxy.
+function returnBase(req) {
+    const address = req.get('x-safebite-expo');
+    if (!address || process.env.NODE_ENV === 'production' ||
+        req.socket.remoteAddress !== '127.0.0.1') return FRONTEND_URL;
+
+    const match = /^(\d+\.\d+\.\d+\.\d+):(\d{1,5})$/.exec(address);
+    if (!match || Number(match[2]) > 65535) return FRONTEND_URL;
+    const local = Object.values(require('node:os').networkInterfaces()).flat()
+        .some(entry => entry.address === match[1] && !entry.internal);
+    return local ? `http://${address}/safebite-dev` : FRONTEND_URL;
+}
+
 //Retrieve the private Stripe webhook signing secret
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -542,11 +555,11 @@ app.post('/create-checkout-session', authenticateUser, async (req, res) => {
 
             //Redirect the user after successful checkout
             success_url:
-                `${FRONTEND_URL}/subscription?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+                `${returnBase(req)}/subscription?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
 
             // Redirects the user if checkout is cancelled.
             cancel_url:
-                `${FRONTEND_URL}/subscription?checkout=cancelled`
+                `${returnBase(req)}/subscription?checkout=cancelled`
 
         }, {
             //Prevent repeated requests for the same Checkout attempt from creating multiple Stripe sessions.
@@ -648,7 +661,7 @@ app.post('/create-portal-session', authenticateUser, async (req, res) => {
         //Create  secure Customer Portal session
         const session = await stripe.billingPortal.sessions.create({
             customer: customerId,
-            return_url: `${FRONTEND_URL}/subscription`
+            return_url: `${returnBase(req)}/subscription`
         });
 
         //Return the Customer Portal URL to the application.
