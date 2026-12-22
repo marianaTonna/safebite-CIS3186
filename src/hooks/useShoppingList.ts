@@ -9,45 +9,45 @@ import { ShoppingListItem } from '../types/product';
  * up to date in real time.
  */
 export function useShoppingList() {
-
     const { user } = useAuth();
 
     const [items, setItems] = useState<ShoppingListItem[]>([]);
-    const [loading, setLoading] = useState(true);
+    const key = user?.uid;
+    const [loadedKey, setLoadedKey] = useState<string>();
     const [error, setError] = useState('');
 
     useEffect(() => {
-
-        if (!user) {
-            setItems([]);
-            setLoading(false);
-            return;
-        }
-
-        setLoading(true);
+        if (!user) return;
 
         // Listen for changes to the shopping list, oldest items first.
         const unsubscribe = onSnapshot(
             query(shoppingListCollection(user.uid), orderBy('createdAt', 'asc')),
-            snapshot => {
-                setItems(snapshot.docs.map(item => ({
-                    id: item.id,
-                    ...item.data()
-                }) as ShoppingListItem));
+            (snapshot) => {
+                setItems(
+                    snapshot.docs.map(
+                        (item) =>
+                            ({
+                                id: item.id,
+                                ...item.data(),
+                            }) as ShoppingListItem,
+                    ),
+                );
                 setError('');
-                setLoading(false);
+                setLoadedKey(key);
             },
-            listError => {
+            (listError) => {
+                setItems([]);
                 console.error('Shopping list retrieval failed:', listError.code);
                 setError('Unable to load your shopping list.');
-                setLoading(false);
-            }
+                setLoadedKey(key);
+            },
         );
 
         // Remove the listener when the screen closes.
         return unsubscribe;
+    }, [key, user]);
 
-    }, [user]);
-
-    return { items, loading, error };
+    return user && loadedKey === key
+        ? { items, loading: false, error }
+        : { items: [], loading: !!user, error: '' };
 }

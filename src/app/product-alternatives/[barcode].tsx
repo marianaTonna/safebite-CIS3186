@@ -15,11 +15,10 @@ import ProductCard from '@/components/ProductCard';
 import SafetyBadge from '@/components/SafetyBadge';
 import ScreenContainer from '@/components/ScreenContainer';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator, Button, Icon, Text } from 'react-native-paper';
-import { Colours } from '../../constants/colours';
 import { useAuth } from '../../context/AuthContext';
 import { useIsFavourite } from '../../hooks/useSavedProducts';
 import { getAlternativeProducts, getProductByBarcode } from '../../services/productService';
@@ -31,7 +30,6 @@ import { openProduct } from '../../utils/navigation';
 import { getAllergenTags, getProductSafety } from '../../utils/productSafety';
 
 export default function ProductAlternativesScreen() {
-
     const { barcode } = useLocalSearchParams<{ barcode: string }>();
 
     // Retrieve the user's allergy profile.
@@ -56,11 +54,9 @@ export default function ProductAlternativesScreen() {
 
     // Retrieve the product and record it in the user's history.
     useEffect(() => {
-
         let cancelled = false;
 
         async function loadProduct() {
-
             setLoadingProduct(true);
             setProductError('');
             setMessage('');
@@ -82,17 +78,17 @@ export default function ProductAlternativesScreen() {
                 setProduct(result);
 
                 // History failures should not stop the product being shown.
-                addToHistory(result).catch(historyError =>
-                    console.error('Saving product history failed:', historyError)
+                addToHistory(result).catch((historyError) =>
+                    console.error('Saving product history failed:', historyError),
                 );
-
             } catch (loadError) {
                 console.error('Product retrieval failed:', loadError);
 
                 if (!cancelled) {
-                    setProductError('Unable to load this product. Check your connection and try again.');
+                    setProductError(
+                        'Unable to load this product. Check your connection and try again.',
+                    );
                 }
-
             } finally {
                 if (!cancelled) {
                     setLoadingProduct(false);
@@ -105,14 +101,12 @@ export default function ProductAlternativesScreen() {
         return () => {
             cancelled = true;
         };
-
     }, [barcode]);
 
     // Find safe alternatives once the product and allergy profile are available.
     const allergenKey = userAllergens.join(',');
 
     useEffect(() => {
-
         if (!product) {
             return;
         }
@@ -121,7 +115,6 @@ export default function ProductAlternativesScreen() {
         const allergens = allergenKey ? allergenKey.split(',') : [];
 
         async function loadAlternatives(current: Product) {
-
             setLoadingAlternatives(true);
             setAlternativesError('');
 
@@ -129,20 +122,18 @@ export default function ProductAlternativesScreen() {
                 const results = await getAlternativeProducts(
                     current,
                     allergens,
-                    getAllergenTags(allergens)
+                    getAllergenTags(allergens),
                 );
 
                 if (!cancelled) {
                     setAlternatives(results);
                 }
-
             } catch (loadError) {
                 console.error('Alternative retrieval failed:', loadError);
 
                 if (!cancelled) {
                     setAlternativesError('Unable to load alternative products.');
                 }
-
             } finally {
                 if (!cancelled) {
                     setLoadingAlternatives(false);
@@ -155,14 +146,12 @@ export default function ProductAlternativesScreen() {
         return () => {
             cancelled = true;
         };
-
     }, [product, allergenKey]);
 
     /**
      * Adds or removes the product from the user's favourites.
      */
     async function toggleFavourite() {
-
         if (!product || savingFavourite) {
             return;
         }
@@ -179,11 +168,9 @@ export default function ProductAlternativesScreen() {
                 await addFavourite(product);
                 setMessage('Added to favourites.');
             }
-
         } catch (favouriteError) {
             console.error('Favourite update failed:', favouriteError);
             setActionError('Unable to update your favourites. Please try again.');
-
         } finally {
             setSavingFavourite(false);
         }
@@ -193,7 +180,6 @@ export default function ProductAlternativesScreen() {
      * Adds the product to the user's shopping list.
      */
     async function handleAddToList() {
-
         if (!product || addingToList) {
             return;
         }
@@ -205,14 +191,14 @@ export default function ProductAlternativesScreen() {
         try {
             const added = await addProductToList(product);
 
-            setMessage(added
-                ? 'Added to your shopping list.'
-                : 'This product is already on your shopping list.');
-
+            setMessage(
+                added
+                    ? 'Added to your shopping list.'
+                    : 'This product is already on your shopping list.',
+            );
         } catch (listError) {
             console.error('Adding to shopping list failed:', listError);
             setActionError('Unable to add to your shopping list. Please try again.');
-
         } finally {
             setAddingToList(false);
         }
@@ -246,12 +232,10 @@ export default function ProductAlternativesScreen() {
 
     return (
         <ScreenContainer>
-
             <BackLink label="Back to Home" destination="/" />
 
             {/* Product summary. */}
             <View style={styles.productHeader}>
-
                 {product.imageUrl ? (
                     <Image
                         source={{ uri: product.imageUrl }}
@@ -266,17 +250,36 @@ export default function ProductAlternativesScreen() {
                 )}
 
                 <View style={styles.productDetails}>
-                    <Text variant="titleLarge" style={styles.productName} accessibilityRole="header">
+                    <Text
+                        variant="titleLarge"
+                        style={styles.productName}
+                        accessibilityRole="header"
+                    >
                         {product.name}
                     </Text>
 
                     {product.brand ? (
-                        <Text variant="bodyMedium" style={styles.productBrand}>{product.brand}</Text>
+                        <Text variant="bodyMedium" style={styles.productBrand}>
+                            {product.brand}
+                        </Text>
                     ) : null}
 
-                    <Text variant="bodySmall" style={styles.barcode}>Barcode: {product.barcode}</Text>
+                    <Text variant="bodySmall" style={styles.barcode}>
+                        Barcode: {product.barcode}
+                    </Text>
 
                     <SafetyBadge safety={safety} />
+                    <Button
+                        icon="information-outline"
+                        onPress={() =>
+                            router.push({
+                                pathname: '/product',
+                                params: { barcode: product.barcode, source: 'alternatives' },
+                            })
+                        }
+                    >
+                        Ingredients and allergen details
+                    </Button>
                 </View>
             </View>
 
@@ -289,7 +292,9 @@ export default function ProductAlternativesScreen() {
                     onPress={toggleFavourite}
                     loading={savingFavourite}
                     disabled={savingFavourite}
-                    accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+                    accessibilityLabel={
+                        isFavourite ? 'Remove from favourites' : 'Add to favourites'
+                    }
                 >
                     {isFavourite ? 'Favourited' : 'Favourite'}
                 </Button>
@@ -312,7 +317,7 @@ export default function ProductAlternativesScreen() {
 
             {/* Alternative product recommendations. */}
             <Text variant="titleSmall" style={styles.sectionTitle}>
-                {safety.level === 'safe' ? 'SIMILAR SAFE PRODUCTS' : 'SAFER ALTERNATIVES'}
+                {safety.level === 'safe' ? 'Similar products' : 'Alternatives to explore'}
             </Text>
 
             {userAllergens.length === 0 && (
@@ -322,10 +327,7 @@ export default function ProductAlternativesScreen() {
             )}
 
             {loadingAlternatives ? (
-                <ActivityIndicator
-                    size="large"
-                    style={styles.alternativesLoading}
-                />
+                <ActivityIndicator size="large" style={styles.alternativesLoading} />
             ) : alternativesError ? (
                 <FeedbackMessage message={alternativesError} />
             ) : alternatives.length === 0 ? (
@@ -335,7 +337,7 @@ export default function ProductAlternativesScreen() {
                     message="We couldn't find similar products without your allergens."
                 />
             ) : (
-                alternatives.map(alternative => (
+                alternatives.map((alternative) => (
                     <ProductCard
                         key={alternative.barcode}
                         product={alternative}
@@ -347,10 +349,9 @@ export default function ProductAlternativesScreen() {
 
             {/* Food safety reminder. */}
             <Text variant="bodySmall" style={styles.disclaimer}>
-                Product information comes from Open Food Facts and may be incomplete.
-                Always check the physical product packaging before consumption.
+                Product information comes from Open Food Facts and may be incomplete. Always check
+                the physical product packaging before consumption.
             </Text>
-
         </ScreenContainer>
     );
 }

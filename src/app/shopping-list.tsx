@@ -5,7 +5,16 @@
  * have bought and remove items. The list is stored in Cloud Firestore.
  */
 
-import BackLink from '@/components/BackLink';
+import { ui } from '../styles/home.styles';
+import {
+    ProgressBar,
+    ActivityIndicator,
+    Button,
+    Checkbox,
+    IconButton,
+    Text,
+    TextInput,
+} from 'react-native-paper';
 import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import ScreenContainer from '@/components/ScreenContainer';
@@ -13,20 +22,18 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { ActivityIndicator, Button, Checkbox, IconButton, Text, TextInput } from 'react-native-paper';
 import { useShoppingList } from '../hooks/useShoppingList';
 import {
     addManualItem,
     clearCheckedItems,
     removeItem,
-    setItemChecked
+    setItemChecked,
 } from '../services/shoppingListService';
 import { styles } from '../styles/shopping-list.styles';
 import { ShoppingListItem } from '../types/product';
 import { openProduct } from '../utils/navigation';
 
 export default function ShoppingListScreen() {
-
     // Retrieve the shopping list in real time.
     const { items, loading, error: loadError } = useShoppingList();
 
@@ -34,14 +41,13 @@ export default function ShoppingListScreen() {
     const [adding, setAdding] = useState(false);
     const [error, setError] = useState('');
 
-    const remainingItems = items.filter(item => !item.checked);
-    const checkedItems = items.filter(item => item.checked);
+    const remainingItems = items.filter((item) => !item.checked);
+    const checkedItems = items.filter((item) => item.checked);
 
     /**
      * Adds the typed item to the shopping list.
      */
     async function handleAdd() {
-
         if (adding) {
             return;
         }
@@ -52,13 +58,13 @@ export default function ShoppingListScreen() {
         try {
             await addManualItem(newItem);
             setNewItem('');
-
         } catch (addError) {
             console.error('Adding shopping list item failed:', addError);
-            setError(addError instanceof Error
-                ? addError.message
-                : 'Unable to add the item. Please try again.');
-
+            setError(
+                addError instanceof Error
+                    ? addError.message
+                    : 'Unable to add the item. Please try again.',
+            );
         } finally {
             setAdding(false);
         }
@@ -68,7 +74,6 @@ export default function ShoppingListScreen() {
      * Runs a shopping list update and displays an error if it fails.
      */
     async function runUpdate(update: () => Promise<void>) {
-
         setError('');
 
         try {
@@ -83,10 +88,8 @@ export default function ShoppingListScreen() {
      * Displays a single shopping list item.
      */
     function renderItem(item: ShoppingListItem) {
-
         return (
             <View key={item.id} style={styles.item}>
-
                 {/* Ticks the item off as bought. */}
                 <Checkbox.Android
                     status={item.checked ? 'checked' : 'unchecked'}
@@ -137,15 +140,24 @@ export default function ShoppingListScreen() {
 
     return (
         <ScreenContainer>
-
-            <BackLink label="Back to Home" destination="/" />
-
-            <ScreenHeader
-                title="Shopping List"
-                description="Add items, or add products from search and alternatives."
-            />
-
-            {/* Adds a new item. */}
+            <View style={ui.row}>
+                <View style={ui.grow}>
+                    <ScreenHeader title="Shopping list" />
+                </View>
+                <Text style={ui.tag}>
+                    {checkedItems.length} of {items.length} done
+                </Text>
+            </View>
+            <View style={[ui.panel, { marginBottom: 16 }]}>
+                <Text>
+                    Shopping progress{' '}
+                    {Math.round((100 * checkedItems.length) / (items.length || 1))}%
+                </Text>
+                <ProgressBar
+                    style={{ height: 10, borderRadius: 8 }}
+                    progress={checkedItems.length / (items.length || 1)}
+                />
+            </View>
             <View style={styles.addRow}>
                 <TextInput
                     mode="outlined"
@@ -187,7 +199,9 @@ export default function ShoppingListScreen() {
                     </Text>
 
                     {remainingItems.length === 0 ? (
-                        <Text variant="bodyMedium" style={styles.allDone}>Everything has been bought.</Text>
+                        <Text variant="bodyMedium" style={styles.allDone}>
+                            Everything has been bought.
+                        </Text>
                     ) : (
                         remainingItems.map(renderItem)
                     )}
@@ -214,7 +228,6 @@ export default function ShoppingListScreen() {
                     )}
                 </>
             )}
-
         </ScreenContainer>
     );
 }

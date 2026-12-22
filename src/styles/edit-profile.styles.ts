@@ -4,10 +4,8 @@
 
 import { StyleSheet } from 'react-native';
 import { Colours } from '../constants/colours';
-import FeedbackMessage from '@/components/FeedbackMessage';
 
 export const styles = StyleSheet.create({
-
     //Main screen container
     container: {
         flexGrow: 1,
@@ -16,5 +14,5 @@ export const styles = StyleSheet.create({
         width: '100%',
         maxWidth: 600,
         alignSelf: 'center',
-    }
+    },
 });

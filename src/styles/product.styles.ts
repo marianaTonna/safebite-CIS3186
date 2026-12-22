@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     },
 
     content: {
-        paddingBottom: 120,
+        paddingBottom: 24,
     },
 
     card: {
@@ -18,14 +18,14 @@ export const styles = StyleSheet.create({
     },
 
     productRow: {
-        flexDirection: 'row',
+        flexDirection: 'column',
         alignItems: 'center',
         gap: 16,
     },
 
     image: {
-        width: 88,
-        height: 88,
+        width: '100%',
+        height: 190,
         borderRadius: 12,
     },
 
@@ -35,7 +35,7 @@ export const styles = StyleSheet.create({
     },
 
     productText: {
-        flex: 1,
+        width: '100%',
         gap: 4,
     },
 

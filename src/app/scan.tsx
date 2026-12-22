@@ -14,7 +14,6 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { styles } from '../styles/scan.styles';
 
 export default function ScanScreen() {
-
     const router = useRouter();
     const theme = useTheme();
     const [permission, requestPermission] = useCameraPermissions();
@@ -34,7 +33,7 @@ export default function ScanScreen() {
                 setTorchOn(false);
                 setManualOpen(false);
             };
-        }, [])
+        }, []),
     );
 
     const openProduct = (barcode: string) => {
@@ -60,32 +59,37 @@ export default function ScanScreen() {
 
     if (!permission.granted) {
         return (
-            <ScreenContainer>
-                <BackLink label="Back to Home" destination="/" />
+            <SafeAreaView style={{ flex: 1 }}>
+                <ScreenContainer>
+                    <BackLink label="Back to Home" destination="/" />
 
-                <ScreenHeader
-                    title="Scan a Product"
-                    description="SafeBite uses your camera only to read barcodes. Photos are never taken or stored."
-                />
+                    <ScreenHeader
+                        title="Scan a Product"
+                        description="SafeBite uses your camera only to read barcodes. Photos are never taken or stored."
+                    />
 
-                {permission.canAskAgain ? (
-                    <PrimaryButton title="Allow Camera" onPress={requestPermission} />
-                ) : (
-                    <>
-                        <FeedbackMessage message="Camera access is turned off for SafeBite. You can turn it on in Settings." />
-                        <PrimaryButton title="Open Settings" onPress={() => Linking.openSettings()} />
-                    </>
-                )}
+                    {permission.canAskAgain ? (
+                        <PrimaryButton title="Allow Camera" onPress={requestPermission} />
+                    ) : (
+                        <>
+                            <FeedbackMessage message="Camera access is turned off for SafeBite. You can turn it on in Settings." />
+                            <PrimaryButton
+                                title="Open Settings"
+                                onPress={() => Linking.openSettings()}
+                            />
+                        </>
+                    )}
 
-                <Text
-                    variant="labelLarge"
-                    style={[styles.orText, { color: theme.colors.onSurfaceVariant }]}
-                >
-                    or
-                </Text>
+                    <Text
+                        variant="labelLarge"
+                        style={[styles.orText, { color: theme.colors.onSurfaceVariant }]}
+                    >
+                        or
+                    </Text>
 
-                <ManualBarcodeEntry onSubmit={openProduct} />
-            </ScreenContainer>
+                    <ManualBarcodeEntry onSubmit={openProduct} />
+                </ScreenContainer>
+            </SafeAreaView>
         );
     }
 
@@ -104,7 +108,7 @@ export default function ScanScreen() {
             <SafeAreaView style={styles.overlay} pointerEvents="box-none">
                 <View style={styles.topBar}>
                     <IconButton
-                        icon="arrow-left"
+                        icon="close"
                         mode="contained"
                         containerColor="rgba(0, 0, 0, 0.5)"
                         iconColor="#FFFFFF"
@@ -113,7 +117,7 @@ export default function ScanScreen() {
                     />
 
                     <Text variant="titleLarge" style={styles.title}>
-                        Scan a Barcode
+                        EAN / UPC
                     </Text>
 
                     <IconButton
@@ -130,7 +134,7 @@ export default function ScanScreen() {
                     <View style={styles.viewfinderArea} pointerEvents="none">
                         <View style={styles.viewfinder} />
                         <Text variant="bodyMedium" style={styles.hint}>
-                            Point the camera at the barcode on the packaging
+                            Align barcode inside the frame
                         </Text>
                     </View>
                 )}

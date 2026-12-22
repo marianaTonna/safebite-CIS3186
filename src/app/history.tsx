@@ -14,7 +14,6 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
-import { Colours } from '../constants/colours';
 import { useAuth } from '../context/AuthContext';
 import { useSavedProducts } from '../hooks/useSavedProducts';
 import { clearHistory, removeFromHistory } from '../services/savedProductsService';
@@ -26,7 +25,6 @@ import { openProduct } from '../utils/navigation';
  * Formats when a product was last viewed, e.g. "Today" or "3 Dec 2026".
  */
 function formatViewedDate(product: SavedProduct): string {
-
     if (!product.savedAt) {
         return 'Just now';
     }
@@ -48,12 +46,11 @@ function formatViewedDate(product: SavedProduct): string {
     return date.toLocaleDateString(undefined, {
         day: 'numeric',
         month: 'short',
-        year: 'numeric'
+        year: 'numeric',
     });
 }
 
 export default function HistoryScreen() {
-
     const { userProfile } = useAuth();
     const userAllergens = userProfile?.allergens ?? [];
 
@@ -67,7 +64,6 @@ export default function HistoryScreen() {
      * Runs a history update and displays an error if it fails.
      */
     async function runUpdate(update: () => Promise<void>) {
-
         setError('');
 
         try {
@@ -82,7 +78,6 @@ export default function HistoryScreen() {
      * Removes every product from the history.
      */
     async function handleClear() {
-
         setClearing(true);
         await runUpdate(clearHistory);
         setClearing(false);
@@ -93,11 +88,10 @@ export default function HistoryScreen() {
 
     return (
         <ScreenContainer>
-
             <BackLink label="Back to Home" destination="/" />
 
             <ScreenHeader
-                title="History"
+                title="Scan history"
                 description="Products you have recently scanned or viewed."
             />
 
@@ -126,8 +120,7 @@ export default function HistoryScreen() {
                     message="Products you scan or view will appear here."
                 />
             ) : (
-                products.map(product => {
-
+                products.map((product) => {
                     const viewedDate = formatViewedDate(product);
                     const showDate = viewedDate !== previousDate;
                     previousDate = viewedDate;
@@ -135,7 +128,9 @@ export default function HistoryScreen() {
                     return (
                         <View key={product.barcode}>
                             {showDate && (
-                                <Text variant="labelLarge" style={styles.dateHeading}>{viewedDate.toUpperCase()}</Text>
+                                <Text variant="labelLarge" style={styles.dateHeading}>
+                                    {viewedDate.toUpperCase()}
+                                </Text>
                             )}
 
                             <ProductCard
@@ -145,14 +140,14 @@ export default function HistoryScreen() {
                                 action={{
                                     icon: 'close',
                                     label: `Remove ${product.name} from history`,
-                                    onPress: () => runUpdate(() => removeFromHistory(product.barcode))
+                                    onPress: () =>
+                                        runUpdate(() => removeFromHistory(product.barcode)),
                                 }}
                             />
                         </View>
                     );
                 })
             )}
-
         </ScreenContainer>
     );
 }

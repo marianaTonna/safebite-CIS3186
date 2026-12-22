@@ -6,7 +6,6 @@ import { StyleSheet } from 'react-native';
 import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-
     loadingContainer: {
         flex: 1,
         justifyContent: 'center',
@@ -15,14 +14,18 @@ export const styles = StyleSheet.create({
     },
 
     productHeader: {
-        flexDirection: 'row',
+        padding: 16,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: Colours.border,
+        backgroundColor: Colours.surface,
         gap: 16,
         marginBottom: 20,
     },
 
     productImage: {
-        width: 110,
-        height: 110,
+        width: '100%',
+        height: 180,
         borderRadius: 12,
         backgroundColor: Colours.background,
         borderWidth: 1,
@@ -36,12 +39,10 @@ export const styles = StyleSheet.create({
     },
 
     productDetails: {
-        flex: 1,
+        gap: 4,
     },
 
-    productName: {
-        color: Colours.textPrimary,
-    },
+    productName: { fontWeight: '700', color: Colours.textPrimary },
 
     productBrand: {
         color: Colours.textSecondary,
@@ -54,7 +55,7 @@ export const styles = StyleSheet.create({
     },
 
     actions: {
-        flexDirection: 'row',
+        flexDirection: 'column',
         gap: 10,
         marginBottom: 16,
     },
@@ -80,6 +81,6 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
     },
     actionButton: {
-        flex: 1,
+        minHeight: 44,
     },
 });
