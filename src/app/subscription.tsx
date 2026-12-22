@@ -10,10 +10,14 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { createCheckoutSession, createPortalSession, refreshSubscription } from '../services/subscriptionService';
+import {
+    createCheckoutSession,
+    createPortalSession,
+    refreshSubscription,
+} from '../services/subscriptionService';
 import { styles } from '../styles/subscription.styles';
 import { Linking, View } from 'react-native';
-import { Card, Chip, Divider, List, Text, useTheme } from 'react-native-paper';
+import { Card, Divider, List, Text, useTheme } from 'react-native-paper';
 
 //Proposed benefits included in the premium subscription.
 const PREMIUM_FEATURES = [
@@ -34,8 +38,7 @@ export default function SubscriptionScreen() {
     const [error, setError] = useState('');
 
     //Determine whether the user has an active subscription
-    const isSubscribed =
-        userProfile?.subscriptionStatus === 'active';
+    const isSubscribed = userProfile?.subscriptionStatus === 'active';
 
     // Retrieves the Checkout result from the redirect URL.
     const { checkout } = useLocalSearchParams<{
@@ -48,15 +51,12 @@ export default function SubscriptionScreen() {
      */
     useFocusEffect(
         useCallback(() => {
-
             //Sync the latest subscription status
-            refreshSubscription().catch(error => {
-
+            refreshSubscription().catch((error) => {
                 //Log synchronisation failures
                 console.error('Subscription refresh failed:', error);
             });
-
-        }, [])
+        }, []),
     );
 
     /**
@@ -70,7 +70,6 @@ export default function SubscriptionScreen() {
         setLoading(true);
 
         try {
-
             //Request a Checkout session from the backend
             const checkoutUrl = await createCheckoutSession();
 
@@ -79,9 +78,7 @@ export default function SubscriptionScreen() {
         } catch (err: unknown) {
             //Display an error if checkout cannot be opened.
             setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Unable to start checkout. Please try again.'
+                err instanceof Error ? err.message : 'Unable to start checkout. Please try again.',
             );
         } finally {
             setLoading(false);
@@ -89,11 +86,10 @@ export default function SubscriptionScreen() {
     };
 
     /**
- * Opens the Stripe Customer Portal, allowing the user
- * to manage their existing subscription.
- */
+     * Opens the Stripe Customer Portal, allowing the user
+     * to manage their existing subscription.
+     */
     async function handleManageSubscription() {
-
         // Prevents multiple requests while loading.
         if (loading) {
             return;
@@ -104,24 +100,17 @@ export default function SubscriptionScreen() {
         setLoading(true);
 
         try {
-
             //Request a secure Customer Portal session.
             const portalUrl = await createPortalSession();
 
             //Open the Stripe Customer Portal
             await Linking.openURL(portalUrl);
-
         } catch (error) {
-
             //Display an appropriate error message
             setError(
-                error instanceof Error
-                    ? error.message
-                    : 'Unable to open subscription management.'
+                error instanceof Error ? error.message : 'Unable to open subscription management.',
             );
-
         } finally {
-
             //Restore the button to its normal state.
             setLoading(false);
         }
@@ -129,18 +118,11 @@ export default function SubscriptionScreen() {
 
     return (
         <ScreenContainer>
-
             {/* Returns the user to their profile. */}
-            <BackLink
-                label="Back to Profile"
-                destination="/profile"
-            />
+            <BackLink label="Back to Profile" destination="/profile" />
 
             {/* Displays the screen heading. */}
-            <ScreenHeader
-                title="Subscription"
-                description="View and manage your SafeBite membership."
-            />
+            <ScreenHeader title="SafeBite+" />
 
             {/* Displays feedback after returning from Stripe. */}
             {checkout === 'success' && (
@@ -155,150 +137,91 @@ export default function SubscriptionScreen() {
             )}
 
             {checkout === 'cancelled' && (
-                <FeedbackMessage
-                    message="Checkout was cancelled. You can try again."
-                />
+                <FeedbackMessage message="Checkout was cancelled. You can try again." />
             )}
 
             {/* Prevents subscription actions if the profile is unavailable. */}
             {!userProfile ? (
-                <FeedbackMessage
-                    message="Unable to load your subscription information."
-                />
+                <FeedbackMessage message="Unable to load your subscription information." />
             ) : (
                 <>
-                    {/* Displays the user's current membership. */}
-                    <Card
-                        mode="contained"
-                        style={[
-                            styles.currentPlanCard,
-                            {
-                                backgroundColor:
-                                    theme.colors.secondaryContainer
-                            }
-                        ]}
-                    >
-                        <Card.Content>
-
-                            <Text
-                                variant="labelMedium"
-                                style={{
-                                    color: theme.colors.onSecondaryContainer
-                                }}
-                            >
-                                CURRENT PLAN
-                            </Text>
-
-                            <Text
-                                variant="headlineSmall"
-                                style={[
-                                    styles.currentPlanTitle,
-                                    {
-                                        color: theme.colors.onSecondaryContainer
-                                    }
-                                ]}
-                            >
-                                {isSubscribed ? 'SafeBite+' : 'Free Plan'}
-                            </Text>
-
-                            <Chip
-                                icon={isSubscribed
-                                    ? 'check-circle-outline'
-                                    : 'account-outline'}
-                                style={styles.statusChip}
-                            >
-                                {isSubscribed ? 'Active' : 'Free membership'}
-                            </Chip>
-
-                            <Text
-                                variant="bodyMedium"
-                                style={[
-                                    styles.description,
-                                    {
-                                        color: theme.colors.onSecondaryContainer
-                                    }
-                                ]}
-                            >
-                                {isSubscribed
-                                    ? 'Your SafeBite+ subscription is active.'
-                                    : 'You are currently using the free version of SafeBite.'}
-                            </Text>
-
-                        </Card.Content>
-                    </Card>
-
+                    <Text variant="labelLarge" style={{ marginBottom: 12 }}>
+                        {isSubscribed ? 'Current plan: SafeBite+' : 'Current plan: Free'}
+                    </Text>
                     {/* Displays the premium membership details. */}
                     <Card
                         mode="outlined"
                         style={[
                             styles.premiumCard,
-                            { borderColor: theme.colors.primary }
+                            {
+                                backgroundColor: theme.colors.primary,
+                                borderColor: theme.colors.primary,
+                            },
                         ]}
                     >
                         <Card.Content>
-
                             <Text
                                 variant="headlineMedium"
-                                style={[
-                                    styles.premiumTitle,
-                                    { color: theme.colors.primary }
-                                ]}
+                                style={[styles.premiumTitle, { color: theme.colors.onPrimary }]}
                             >
                                 SafeBite+
                             </Text>
 
                             {/* Displays the monthly subscription price. */}
                             <View style={styles.priceContainer}>
-
-                                <Text variant="displaySmall">
+                                <Text
+                                    variant="displaySmall"
+                                    style={{ color: theme.colors.onPrimary }}
+                                >
                                     €3.99
                                 </Text>
 
                                 <Text
                                     variant="bodyMedium"
                                     style={{
-                                        color: theme.colors.onSurfaceVariant
+                                        color: theme.colors.onPrimary,
                                     }}
                                 >
                                     / month
                                 </Text>
-
                             </View>
 
                             <Divider style={styles.divider} />
 
                             {/* Displays the premium membership benefits. */}
-                            {PREMIUM_FEATURES.map(feature => (
+                            {PREMIUM_FEATURES.map((feature) => (
                                 <List.Item
                                     key={feature}
                                     title={feature}
+                                    titleStyle={{ color: theme.colors.onPrimary }}
                                     titleNumberOfLines={0}
                                     style={styles.featureItem}
-                                    left={props => (
+                                    left={(props) => (
                                         <List.Icon
                                             {...props}
                                             icon="check-circle-outline"
-                                            color={theme.colors.primary}
+                                            color={theme.colors.onPrimary}
                                         />
                                     )}
                                 />
                             ))}
 
                             {/* Displays subscription operation errors. */}
+                        </Card.Content>
+                    </Card>
+                    <Card mode="outlined">
+                        <Card.Content>
+                            <Text variant="titleMedium">
+                                {isSubscribed ? 'Billing' : 'Checkout with Stripe'}
+                            </Text>
                             <FeedbackMessage message={error} />
 
                             {/* Displays the appropriate subscription action. */}
                             <PrimaryButton
                                 title={
-                                    isSubscribed
-                                        ? 'Manage Subscription'
-                                        : 'Upgrade to SafeBite+'
+                                    isSubscribed ? 'Manage Subscription' : 'Upgrade to SafeBite+'
                                 }
-                                onPress={
-                                    isSubscribed
-                                        ? handleManageSubscription
-                                        : handleSubscribe
-                                }
+                                onPress={isSubscribed ? handleManageSubscription : handleSubscribe}
                                 loading={loading}
                             />
 
@@ -308,13 +231,12 @@ export default function SubscriptionScreen() {
                                 style={[
                                     styles.paymentNote,
                                     {
-                                        color: theme.colors.onSurfaceVariant
-                                    }
+                                        color: theme.colors.onSurfaceVariant,
+                                    },
                                 ]}
                             >
                                 Secure subscription payments powered by Stripe.
                             </Text>
-
                         </Card.Content>
                     </Card>
                 </>

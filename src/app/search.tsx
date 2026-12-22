@@ -5,7 +5,8 @@
  * Products containing allergens from the user's profile can be hidden.
  */
 
-import BackLink from '@/components/BackLink';
+import { ui } from '../styles/home.styles';
+import { Button, ActivityIndicator, Searchbar, Switch, Text } from 'react-native-paper';
 import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import PrimaryButton from '@/components/PrimaryButton';
@@ -15,16 +16,14 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Searchbar, Switch, Text } from 'react-native-paper';
 import { useAuth } from '../context/AuthContext';
 import { searchProducts } from '../services/productService';
 import { styles } from '../styles/search.styles';
 import { Product } from '../types/product';
 import { openProduct } from '../utils/navigation';
-import { formatAllergenList, getAllergenTags } from '../utils/productSafety';
+import { getProductSafety, formatAllergenList, getAllergenTags } from '../utils/productSafety';
 
 export default function SearchScreen() {
-
     // A search term may be passed from the home screen.
     const params = useLocalSearchParams<{ q?: string }>();
 
@@ -50,13 +49,23 @@ export default function SearchScreen() {
     const [error, setError] = useState('');
 
     // Only filter when the user has saved allergens.
+    const filters = {
+        all: 'All',
+        safe: 'No match',
+        caution: 'Traces',
+        unsafe: 'Contains',
+        unknown: 'Incomplete',
+    };
+    const [level, setLevel] = useState('all');
+    const visibleResults = results.filter(
+        (p) => level === 'all' || getProductSafety(p, userAllergens).level === level,
+    );
     const filtering = safeOnly && userAllergens.length > 0;
 
     /**
      * Runs a new search from the first page.
      */
     async function runSearch(term: string, onlySafe: boolean) {
-
         const trimmedTerm = term.trim();
 
         if (trimmedTerm.length < 2) {
@@ -72,20 +81,18 @@ export default function SearchScreen() {
             const result = await searchProducts(
                 trimmedTerm,
                 1,
-                onlySafe ? getAllergenTags(userAllergens) : []
+                onlySafe ? getAllergenTags(userAllergens) : [],
             );
 
             setResults(result.products);
             setTotalCount(result.totalCount);
             setHasMore(result.hasMore);
             setPage(1);
-
         } catch (searchError) {
             console.error('Product search failed:', searchError);
             setError('Unable to search products. Check your connection and try again.');
             setResults([]);
             setHasMore(false);
-
         } finally {
             setLoading(false);
         }
@@ -95,7 +102,6 @@ export default function SearchScreen() {
      * Retrieves the next page of results.
      */
     async function loadMore() {
-
         if (loadingMore || !hasMore) {
             return;
         }
@@ -108,25 +114,23 @@ export default function SearchScreen() {
             const result = await searchProducts(
                 submittedTerm,
                 nextPage,
-                filtering ? getAllergenTags(userAllergens) : []
+                filtering ? getAllergenTags(userAllergens) : [],
             );
 
             // Avoid duplicate products across pages.
-            setResults(previous => {
-                const seen = new Set(previous.map(product => product.barcode));
+            setResults((previous) => {
+                const seen = new Set(previous.map((product) => product.barcode));
                 return [
                     ...previous,
-                    ...result.products.filter(product => !seen.has(product.barcode))
+                    ...result.products.filter((product) => !seen.has(product.barcode)),
                 ];
             });
 
             setHasMore(result.hasMore);
             setPage(nextPage);
-
         } catch (searchError) {
             console.error('Loading more products failed:', searchError);
             setError('Unable to load more products.');
-
         } finally {
             setLoadingMore(false);
         }
@@ -136,7 +140,7 @@ export default function SearchScreen() {
      * Turns allergy filtering on or off and repeats the current search.
      */
     function toggleSafeOnly(value: boolean) {
-
+        setLevel('all');
         setSafeOnly(value);
 
         if (submittedTerm) {
@@ -147,24 +151,20 @@ export default function SearchScreen() {
     // Search immediately when a term was passed from another screen.
     useEffect(() => {
         if (params.q) {
-            runSearch(params.q, filtering);
+            const term = params.q;
+            const timer = setTimeout(() => runSearch(term, filtering), 150);
+            return () => clearTimeout(timer);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [params.q]);
 
     return (
         <ScreenContainer>
-
-            <BackLink label="Back to Home" destination="/" />
-
-            <ScreenHeader
-                title="Search Products"
-                description="Find products by name or brand."
-            />
+            <ScreenHeader title="Search products" />
 
             {/* Search input. */}
             <Searchbar
-                style={styles.searchBox}
+                style={[styles.searchBox, ui.search]}
                 value={searchTerm}
                 onChangeText={setSearchTerm}
                 placeholder="e.g. oat milk, cereal, pasta"
@@ -178,7 +178,9 @@ export default function SearchScreen() {
             {/* Allergy profile filter. */}
             <View style={styles.filterRow}>
                 <View style={styles.filterText}>
-                    <Text variant="titleSmall" style={styles.filterLabel}>Hide products with my allergens</Text>
+                    <Text variant="titleSmall" style={styles.filterLabel}>
+                        Hide products with my allergens
+                    </Text>
 
                     <Text variant="bodySmall" style={styles.filterDescription}>
                         {userAllergens.length > 0
@@ -195,30 +197,50 @@ export default function SearchScreen() {
                 />
             </View>
 
+            <View style={[ui.wrap, { marginBottom: 12 }]}>
+                {Object.entries(filters).map(([key, label]) => (
+                    <Button
+                        compact
+                        key={key}
+                        mode={key === level ? 'contained' : 'outlined'}
+                        disabled={loading || loadingMore}
+                        onPress={() => {
+                            if (filtering && (key === 'unsafe' || key === 'caution'))
+                                toggleSafeOnly(false);
+                            setLevel(key);
+                        }}
+                    >
+                        {label}
+                    </Button>
+                ))}
+            </View>
             <FeedbackMessage message={error} />
 
             {/* Search results. */}
             {loading ? (
-                <ActivityIndicator
-                    size="large"
-                    style={styles.loading}
-                />
+                <ActivityIndicator size="large" style={styles.loading} />
             ) : submittedTerm && results.length === 0 && !error ? (
                 <EmptyState
                     icon="magnify"
                     title="No products found"
-                    message={filtering
-                        ? 'Try a different search, or turn off the allergy filter.'
-                        : 'Try a different product name or brand.'}
+                    message={
+                        filtering
+                            ? 'Try a different search, or turn off the allergy filter.'
+                            : 'Try a different product name or brand.'
+                    }
                 />
             ) : results.length > 0 ? (
                 <>
                     <Text variant="titleSmall" style={styles.resultCount}>
-                        {totalCount.toLocaleString()} {totalCount === 1 ? 'product' : 'products'} found
+                        {totalCount.toLocaleString()} {totalCount === 1 ? 'product' : 'products'}{' '}
+                        found
                         {filtering ? ' without your allergens' : ''}
                     </Text>
 
-                    {results.map(product => (
+                    {!visibleResults.length && (
+                        <Text>No results in this category on the loaded pages.</Text>
+                    )}
+                    {visibleResults.map((product) => (
                         <ProductCard
                             key={product.barcode}
                             product={product}
@@ -228,11 +250,7 @@ export default function SearchScreen() {
                     ))}
 
                     {hasMore && (
-                        <PrimaryButton
-                            title="Load More"
-                            onPress={loadMore}
-                            loading={loadingMore}
-                        />
+                        <PrimaryButton title="Load More" onPress={loadMore} loading={loadingMore} />
                     )}
                 </>
             ) : (
@@ -245,10 +263,9 @@ export default function SearchScreen() {
 
             {/* Food safety reminder. */}
             <Text variant="bodySmall" style={styles.disclaimer}>
-                Product information comes from Open Food Facts and may be incomplete.
-                Always check the physical product packaging before consumption.
+                Product information comes from Open Food Facts and may be incomplete. Always check
+                the physical product packaging before consumption.
             </Text>
-
         </ScreenContainer>
     );
 }

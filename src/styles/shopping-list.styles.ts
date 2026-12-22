@@ -6,7 +6,6 @@ import { StyleSheet } from 'react-native';
 import { Colours } from '../constants/colours';
 
 export const styles = StyleSheet.create({
-
     loading: {
         marginVertical: 40,
     },
@@ -35,8 +34,9 @@ export const styles = StyleSheet.create({
         gap: 12,
         borderWidth: 1,
         borderColor: Colours.border,
-        borderRadius: 10,
-        padding: 12,
+        backgroundColor: Colours.surface,
+        borderRadius: 16,
+        padding: 6,
         marginBottom: 8,
     },
 

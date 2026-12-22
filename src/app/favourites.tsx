@@ -21,7 +21,6 @@ import { styles } from '../styles/saved-products.styles';
 import { openProduct } from '../utils/navigation';
 
 export default function FavouritesScreen() {
-
     const { userProfile } = useAuth();
     const userAllergens = userProfile?.allergens ?? [];
 
@@ -34,7 +33,6 @@ export default function FavouritesScreen() {
      * Removes a product from the user's favourites.
      */
     async function handleRemove(barcode: string) {
-
         setError('');
 
         try {
@@ -47,13 +45,9 @@ export default function FavouritesScreen() {
 
     return (
         <ScreenContainer>
-
             <BackLink label="Back to Home" destination="/" />
 
-            <ScreenHeader
-                title="Favourites"
-                description="Products you have saved. Safety is checked against your current allergies."
-            />
+            <ScreenHeader title="Favourites" description={products.length + ' saved'} />
 
             <FeedbackMessage message={error || loadError} />
 
@@ -66,7 +60,7 @@ export default function FavouritesScreen() {
                     message="Tap Favourite on a product to save it here."
                 />
             ) : (
-                products.map(product => (
+                products.map((product) => (
                     <ProductCard
                         key={product.barcode}
                         product={product}
@@ -76,12 +70,11 @@ export default function FavouritesScreen() {
                             icon: 'heart',
                             label: `Remove ${product.name} from favourites`,
                             onPress: () => handleRemove(product.barcode),
-                            colour: Colours.primary
+                            colour: Colours.primary,
                         }}
                     />
                 ))
             )}
-
         </ScreenContainer>
     );
 }

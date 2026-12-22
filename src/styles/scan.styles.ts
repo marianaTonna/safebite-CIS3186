@@ -1,3 +1,4 @@
+import { Colours as c } from '../constants/colours';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
@@ -29,6 +30,9 @@ export const styles = StyleSheet.create({
     },
 
     title: {
+        backgroundColor: 'rgba(30,18,30,0.78)',
+        padding: 10,
+        borderRadius: 20,
         color: '#FFFFFF',
         fontWeight: '600',
     },
@@ -44,18 +48,24 @@ export const styles = StyleSheet.create({
         width: 280,
         height: 160,
         borderWidth: 3,
-        borderColor: '#FFFFFF',
+        borderColor: c.primaryLight,
         borderRadius: 16,
     },
 
     hint: {
+        backgroundColor: 'rgba(30,18,30,0.78)',
+        padding: 10,
+        borderRadius: 20,
         color: '#FFFFFF',
         textAlign: 'center',
     },
 
     bottomArea: {
         marginTop: 'auto',
-        marginBottom: 110,
+        marginBottom: 16,
+        backgroundColor: c.surface,
+        padding: 16,
+        borderRadius: 24,
     },
 
     manualButton: {
