@@ -15,6 +15,10 @@ export interface Product {
     name: string;
     brand: string;
     imageUrl: string | null;
+    quantity: string;
+    ingredients: string;
+    originalIngredients: string;
+    translatedFrom: string;
     // Open Food Facts allergen tags, e.g. "en:milk".
     allergenTags: string[];
     // Open Food Facts "may contain" tags, e.g. "en:nuts".

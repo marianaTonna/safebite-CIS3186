@@ -26,7 +26,8 @@ const SEARCH_FIELDS = [
     'allergens',
     'traces',
     'categories',
-    'ingredients_n',
+    'ingredients_text',
+    'ingredients_text_en',
     'nutriscore_grade'
 ].join(',');
 
@@ -37,10 +38,16 @@ const PRODUCT_FIELDS = [
     'product_name_en',
     'brands',
     'image_front_small_url',
+    'quantity',
+    'image_front_url',
+    'ingredients',
+    'ingredients_lc',
+    'lang',
     'allergens_tags',
     'traces_tags',
     'categories_tags',
-    'ingredients_n',
+    'ingredients_text',
+    'ingredients_text_en',
     'nutriscore_grade'
 ].join(',');
 
@@ -69,7 +76,13 @@ interface RawProduct {
     traces_tags?: string[];
     categories?: string[];
     categories_tags?: string[];
-    ingredients_n?: number;
+    quantity?: string;
+    image_front_url?: string;
+    ingredients_text?: string;
+    ingredients_text_en?: string;
+    ingredients?: OffIngredient[];
+    ingredients_lc?: string;
+    lang?: string;
     nutriscore_grade?: string;
 }
 
@@ -90,6 +103,85 @@ function stripLanguagePrefix(value: string): string {
     return value.replace(/^[a-z]{2}:/, '');
 }
 
+const LANGUAGES: Record<string, string> = {
+    fr: 'French',
+    it: 'Italian',
+    de: 'German',
+    es: 'Spanish',
+    nl: 'Dutch',
+    pt: 'Portuguese',
+    mt: 'Maltese',
+    pl: 'Polish',
+    el: 'Greek'
+};
+
+export type LookupResult =
+    | { status: 'found'; product: Product }
+    | { status: 'not-found' }
+    | { status: 'error' };
+
+interface OffIngredient {
+    id?: string;
+    text?: string;
+    ingredients?: OffIngredient[];
+}
+
+function getIngredientName(ingredient: OffIngredient): string {
+    const id = ingredient.id ?? '';
+
+    if (id.startsWith('en:')) {
+        return id.slice(3).replace(/-/g, ' ');
+    }
+
+    return ingredient.text?.trim() ?? '';
+}
+
+function buildEnglishIngredients(ingredients: OffIngredient[]): string {
+    const names: string[] = [];
+
+    for (const ingredient of ingredients) {
+        const name = getIngredientName(ingredient);
+
+        if (name === '') {
+            continue;
+        }
+
+        if (ingredient.ingredients && ingredient.ingredients.length > 0) {
+            names.push(`${name} (${buildEnglishIngredients(ingredient.ingredients)})`);
+        } else {
+            names.push(name);
+        }
+    }
+
+    return names.join(', ');
+}
+
+function getIngredients(data: RawProduct) {
+    const english = typeof data.ingredients_text_en === 'string' ? data.ingredients_text_en.trim() : '';
+    const original = typeof data.ingredients_text === 'string' ? data.ingredients_text.trim() : '';
+    const language = data.ingredients_lc ?? data.lang ?? 'en';
+
+    if (english !== '') {
+        return { ingredients: english, originalIngredients: '', translatedFrom: '' };
+    }
+
+    if (language === 'en' || original === '' || !data.ingredients) {
+        return { ingredients: original, originalIngredients: '', translatedFrom: '' };
+    }
+
+    const translated = buildEnglishIngredients(data.ingredients);
+
+    if (translated === '') {
+        return { ingredients: original, originalIngredients: '', translatedFrom: '' };
+    }
+
+    return {
+        ingredients: translated.charAt(0).toUpperCase() + translated.slice(1),
+        originalIngredients: original,
+        translatedFrom: LANGUAGES[language] ?? 'another language'
+    };
+}
+
 /**
  * Converts raw Open Food Facts data into a SafeBite product.
  */
@@ -102,6 +194,7 @@ function normaliseProduct(raw: RawProduct): Product {
     const allergenTags = raw.allergens_tags ?? raw.allergens ?? [];
     const traceTags = raw.traces_tags ?? raw.traces ?? [];
 
+    const details = getIngredients(raw);
     const nutriScore = raw.nutriscore_grade &&
         ['a', 'b', 'c', 'd', 'e'].includes(raw.nutriscore_grade)
         ? raw.nutriscore_grade
@@ -111,13 +204,13 @@ function normaliseProduct(raw: RawProduct): Product {
         barcode: raw.code ?? '',
         name: (raw.product_name_en || raw.product_name || 'Unnamed product').trim(),
         brand: brands.map(stripLanguagePrefix).map(b => b.trim()).filter(Boolean)[0] ?? '',
-        imageUrl: raw.image_front_small_url ?? null,
+        quantity: raw.quantity ?? '',
+        ...details,
+        imageUrl: raw.image_front_url || raw.image_front_small_url || null,
         allergenTags,
         traceTags,
         categoryTags: raw.categories_tags ?? raw.categories ?? [],
-        // A product with no listed ingredients or allergens has not had its
-        // allergen information completed and cannot be confirmed as safe.
-        hasAllergenData: (raw.ingredients_n ?? 0) > 0 || allergenTags.length > 0,
+        hasAllergenData: details.ingredients !== '' || allergenTags.length > 0,
         nutriScore
     };
 }
@@ -235,7 +328,17 @@ export async function getProductByBarcode(
         return null;
     }
 
-    return normaliseProduct(data.product);
+    return normaliseProduct({ ...data.product, code: data.product.code || barcode });
+}
+
+// Keep network failures distinct from missing products on the scanner screen.
+export async function lookupProduct(barcode: string): Promise<LookupResult> {
+    try {
+        const product = await getProductByBarcode(barcode);
+        return product ? { status: 'found', product } : { status: 'not-found' };
+    } catch {
+        return { status: 'error' };
+    }
 }
 
 /**

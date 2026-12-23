@@ -1,6 +1,6 @@
 import { Allergen, ALLERGENS } from '../constants/allergens';
 import { ALLERGEN_TAGS } from '../constants/allergenTags';
-import { Product } from './scannerProductService';
+import { Product } from '../types/product';
 
 export type Verdict = 'contains' | 'may-contain' | 'no-match' | 'unknown';
 
