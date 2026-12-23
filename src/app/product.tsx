@@ -14,7 +14,6 @@ import { useIsFavourite } from '../hooks/useSavedProducts';
 import { addFavourite, removeFavourite, addToHistory } from '../services/savedProductsService';
 import { addProductToList } from '../services/shoppingListService';
 import { openProduct } from '../utils/navigation';
-import { type Product as ScanProduct } from '../services/scannerProductService';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -28,17 +27,9 @@ import VerdictBanner from '@/components/VerdictBanner';
 import { Allergen } from '../constants/allergens';
 import { useAuth } from '../context/AuthContext';
 import { checkAllergens } from '../services/allergenService';
-import { LookupResult, lookupProduct } from '../services/scannerProductService';
+import { LookupResult, lookupProduct } from '../services/productService';
 import { styles } from '../styles/product.styles';
 
-function asProduct(p: ScanProduct) {
-    return {
-        ...p,
-        categoryTags: [],
-        nutriScore: null,
-        hasAllergenData: p.allergenTags.length + p.traceTags.length > 0,
-    };
-}
 export default function ProductScreen() {
     const { barcode, source } = useLocalSearchParams<{ barcode: string; source?: string }>();
     const router = useRouter();
@@ -68,7 +59,7 @@ export default function ProductScreen() {
         lookupProduct(barcode).then((lookup) => {
             if (!current) return;
             if (lookup.status === 'found')
-                void addToHistory(asProduct(lookup.product)).catch(() =>
+                void addToHistory(lookup.product).catch(() =>
                     setMessage('Unable to save scan history.'),
                 );
             setResult(lookup);
@@ -150,7 +141,7 @@ export default function ProductScreen() {
                     onPress={() =>
                         save(async () => {
                             if (favourite) await removeFavourite(barcode);
-                            else await addFavourite(asProduct(product));
+                            else await addFavourite(product);
                             return favourite ? 'Removed from favourites' : 'Added to favourites';
                         })
                     }
@@ -159,7 +150,7 @@ export default function ProductScreen() {
             {message && <Text accessibilityLiveRegion="polite">{message}</Text>}
             <Card mode="outlined" style={styles.card}>
                 <Card.Content style={styles.productRow}>
-                    {product.imageUrl !== '' ? (
+                    {product.imageUrl ? (
                         <Image
                             source={product.imageUrl}
                             style={styles.image}
@@ -243,7 +234,7 @@ export default function ProductScreen() {
                     disabled={saving}
                     onPress={() =>
                         save(async () =>
-                            (await addProductToList(asProduct(product)))
+                            (await addProductToList(product))
                                 ? 'Added to shopping list'
                                 : 'Already on shopping list',
                         )

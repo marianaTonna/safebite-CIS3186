@@ -21,7 +21,7 @@ import { searchProducts } from '../services/productService';
 import { styles } from '../styles/search.styles';
 import { Product } from '../types/product';
 import { openProduct } from '../utils/navigation';
-import { getProductSafety, formatAllergenList, getAllergenTags } from '../utils/productSafety';
+import { checkAllergens, formatAllergenList, getAllergenTags } from '../services/allergenService';
 
 export default function SearchScreen() {
     // A search term may be passed from the home screen.
@@ -51,14 +51,14 @@ export default function SearchScreen() {
     // Only filter when the user has saved allergens.
     const filters = {
         all: 'All',
-        safe: 'No match',
-        caution: 'Traces',
-        unsafe: 'Contains',
+        'no-match': 'No match found',
+        'may-contain': 'Traces',
+        contains: 'Contains',
         unknown: 'Incomplete',
     };
     const [level, setLevel] = useState('all');
     const visibleResults = results.filter(
-        (p) => level === 'all' || getProductSafety(p, userAllergens).level === level,
+        (p) => level === 'all' || checkAllergens(p, userAllergens).verdict === level,
     );
     const filtering = safeOnly && userAllergens.length > 0;
 
@@ -205,7 +205,7 @@ export default function SearchScreen() {
                         mode={key === level ? 'contained' : 'outlined'}
                         disabled={loading || loadingMore}
                         onPress={() => {
-                            if (filtering && (key === 'unsafe' || key === 'caution'))
+                            if (filtering && (key === 'contains' || key === 'may-contain'))
                                 toggleSafeOnly(false);
                             setLevel(key);
                         }}
@@ -234,7 +234,7 @@ export default function SearchScreen() {
                     <Text variant="titleSmall" style={styles.resultCount}>
                         {totalCount.toLocaleString()} {totalCount === 1 ? 'product' : 'products'}{' '}
                         found
-                        {filtering ? ' without your allergens' : ''}
+                        {filtering ? ' matching your filters' : ''}
                     </Text>
 
                     {!visibleResults.length && (

@@ -19,7 +19,7 @@ import { useSubscription } from '../hooks/useSubscription';
 import { Colours as c } from '../constants/colours';
 import { ui } from '../styles/home.styles';
 import { openProduct } from '../utils/navigation';
-import { formatAllergenList } from '../utils/productSafety';
+import { formatAllergenList } from '../services/allergenService';
 
 // Number of recent products shown on the home screen.
 const RECENT_PRODUCT_COUNT = 3;
