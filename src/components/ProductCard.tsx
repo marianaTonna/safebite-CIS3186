@@ -9,7 +9,7 @@ import { Card, Icon, IconButton, Text } from 'react-native-paper';
 import { Colours } from '../constants/colours';
 import { styles } from '../styles/product-card.styles';
 import { Product, SavedProduct } from '../types/product';
-import { getProductSafety } from '../utils/productSafety';
+import { checkAllergens } from '../services/allergenService';
 import SafetyBadge from './SafetyBadge';
 
 interface ProductCardAction {
@@ -28,7 +28,7 @@ interface ProductCardProps {
 
 export default function ProductCard({ product, userAllergens, onPress, action }: ProductCardProps) {
     // Compare the product against the user's allergy profile.
-    const safety = getProductSafety(product, userAllergens);
+    const safety = checkAllergens(product, userAllergens);
 
     return (
         <Card mode="outlined" style={styles.card}>

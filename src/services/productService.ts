@@ -11,7 +11,7 @@
 
 import { Platform } from 'react-native';
 import { Product } from '../types/product';
-import { getProductSafety } from '../utils/productSafety';
+import { checkAllergens } from './allergenService';
 
 const SEARCH_URL = 'https://search.openfoodfacts.org/search';
 const PRODUCT_URL = 'https://world.openfoodfacts.org/api/v2/product';
@@ -210,7 +210,6 @@ function normaliseProduct(raw: RawProduct): Product {
         allergenTags,
         traceTags,
         categoryTags: raw.categories_tags ?? raw.categories ?? [],
-        hasAllergenData: details.ingredients !== '' || allergenTags.length > 0,
         nutriScore
     };
 }
@@ -342,8 +341,7 @@ export async function lookupProduct(barcode: string): Promise<LookupResult> {
 }
 
 /**
- * Finds alternative products in the same category that do not contain
- * any of the user's allergens.
+ * Finds alternative products in the same category with no matching allergen tags.
  *
  * Starts with the product's most specific category and moves to broader
  * categories until enough alternatives are found.
@@ -391,8 +389,8 @@ export async function getAlternativeProducts(
 
             seenBarcodes.add(candidate.barcode);
 
-            // Only recommend products that are confirmed safe.
-            if (getProductSafety(candidate, userAllergens).level === 'safe') {
+            // Exclude both warnings and products with missing ingredient lists.
+            if (checkAllergens(candidate, userAllergens).verdict === 'no-match') {
                 alternatives.push(candidate);
             }
         }

@@ -25,26 +25,7 @@ export interface Product {
     traceTags: string[];
     // Open Food Facts category tags, ordered from general to specific.
     categoryTags: string[];
-    // Whether the product has any ingredient or allergen information.
-    hasAllergenData: boolean;
     nutriScore: string | null;
-}
-
-/**
- * Describes how safe a product is for the current user's allergy profile.
- * - safe: no declared or precautionary allergens match the profile.
- * - caution: only "may contain" (trace) warnings match the profile.
- * - unsafe: at least one declared allergen matches the profile.
- * - unknown: the product has no allergen information.
- */
-export type SafetyLevel = 'safe' | 'caution' | 'unsafe' | 'unknown';
-
-export interface ProductSafety {
-    level: SafetyLevel;
-    // Allergen identifiers from ALLERGENS that the product contains.
-    contains: string[];
-    // Allergen identifiers from ALLERGENS that the product may contain.
-    mayContain: string[];
 }
 
 /**
@@ -57,7 +38,7 @@ export interface SavedProduct {
     imageUrl: string | null;
     allergenTags: string[];
     traceTags: string[];
-    hasAllergenData: boolean;
+    ingredients?: string;
     savedAt: Timestamp | null;
 }
 

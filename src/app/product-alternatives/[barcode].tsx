@@ -3,7 +3,7 @@
  *
  * Shows a summary of the selected product, lets the user add it to their
  * favourites or shopping list, and recommends alternative products from the
- * same category that are safe for the user's allergy profile.
+ * same category checked against the user's allergy profile.
  *
  * Opening a product records it in the user's history.
  */
@@ -27,7 +27,7 @@ import { addProductToList } from '../../services/shoppingListService';
 import { styles } from '../../styles/product-alternatives.styles';
 import { Product } from '../../types/product';
 import { openProduct } from '../../utils/navigation';
-import { getAllergenTags, getProductSafety } from '../../utils/productSafety';
+import { getAllergenTags, checkAllergens } from '../../services/allergenService';
 
 export default function ProductAlternativesScreen() {
     const { barcode } = useLocalSearchParams<{ barcode: string }>();
@@ -103,7 +103,7 @@ export default function ProductAlternativesScreen() {
         };
     }, [barcode]);
 
-    // Find safe alternatives once the product and allergy profile are available.
+    // Find alternatives once the product and allergy profile are available.
     const allergenKey = userAllergens.join(',');
 
     useEffect(() => {
@@ -228,7 +228,7 @@ export default function ProductAlternativesScreen() {
         );
     }
 
-    const safety = getProductSafety(product, userAllergens);
+    const safety = checkAllergens(product, userAllergens);
 
     return (
         <ScreenContainer>
@@ -317,7 +317,7 @@ export default function ProductAlternativesScreen() {
 
             {/* Alternative product recommendations. */}
             <Text variant="titleSmall" style={styles.sectionTitle}>
-                {safety.level === 'safe' ? 'Similar products' : 'Alternatives to explore'}
+                {safety.verdict === 'no-match' ? 'Similar products' : 'Alternatives to explore'}
             </Text>
 
             {userAllergens.length === 0 && (
@@ -334,7 +334,7 @@ export default function ProductAlternativesScreen() {
                 <EmptyState
                     icon="leaf"
                     title="No alternatives found"
-                    message="We couldn't find similar products without your allergens."
+                    message="We couldn't find similar products matching your filters."
                 />
             ) : (
                 alternatives.map((alternative) => (

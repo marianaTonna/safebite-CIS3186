@@ -1,6 +1,6 @@
 import { Allergen, ALLERGENS } from '../constants/allergens';
 import { ALLERGEN_TAGS } from '../constants/allergenTags';
-import { Product } from '../types/product';
+import type { SavedProduct } from '../types/product';
 
 export type Verdict = 'contains' | 'may-contain' | 'no-match' | 'unknown';
 
@@ -9,11 +9,10 @@ export interface AllergenResult {
     contains: Allergen[];
     mayContain: Allergen[];
     otherAllergens: Allergen[];
-    missingIngredients: boolean;
 }
 
 function findAllergens(tags: string[]): Allergen[] {
-    const cleanTags = tags.map(tag => tag.trim().toLowerCase());
+    const cleanTags = (tags ?? []).map(tag => tag.trim().toLowerCase());
 
     return ALLERGENS.filter(allergen =>
         cleanTags.includes(ALLERGEN_TAGS[allergen.id])
@@ -21,7 +20,7 @@ function findAllergens(tags: string[]): Allergen[] {
 }
 
 export function checkAllergens(
-    product: Product,
+    product: Pick<SavedProduct, 'allergenTags' | 'traceTags' | 'ingredients'>,
     userAllergens: string[]
 ): AllergenResult {
 
@@ -41,16 +40,16 @@ export function checkAllergens(
         !userAllergens.includes(allergen.id)
     );
 
-    const noAllergenData =
-        product.allergenTags.length === 0 && product.traceTags.length === 0;
-
+    // A warning takes precedence even when the ingredient list is missing.
+    // Older saved records only had a flag that could also mean unrelated tags.
+    const hasIngredients = typeof product.ingredients === 'string' && product.ingredients.trim() !== '';
     let verdict: Verdict = 'no-match';
 
     if (contains.length > 0) {
         verdict = 'contains';
     } else if (mayContain.length > 0) {
         verdict = 'may-contain';
-    } else if (noAllergenData) {
+    } else if (!hasIngredients) {
         verdict = 'unknown';
     }
 
@@ -58,7 +57,33 @@ export function checkAllergens(
         verdict,
         contains,
         mayContain,
-        otherAllergens,
-        missingIngredients: product.ingredients === ''
+        otherAllergens
     };
+}
+
+export function getAllergenTags(userAllergens: string[]): string[] {
+    return ALLERGENS.filter(a => userAllergens.includes(a.id)).map(a => ALLERGEN_TAGS[a.id]);
+}
+
+/**
+ * Converts allergen identifiers into readable labels, e.g. ["milk"] → "Milk".
+ */
+export function formatAllergenList(allergenIds: string[]): string {
+
+    return allergenIds
+        .map(id => ALLERGENS.find(allergen => allergen.id === id)?.label ?? id)
+        .join(', ');
+}
+
+export function describeSafety(result: AllergenResult): string {
+    switch (result.verdict) {
+        case 'contains':
+            return 'Contains ' + result.contains.map(a => a.label).join(', ');
+        case 'may-contain':
+            return 'May contain ' + result.mayContain.map(a => a.label).join(', ');
+        case 'unknown':
+            return 'Unknown – check the packaging';
+        case 'no-match':
+            return 'No match found – check the packaging';
+    }
 }

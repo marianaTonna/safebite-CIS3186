@@ -1,5 +1,5 @@
 /**
- * Displays whether a product is safe for the user's allergy profile.
+ * Displays the result of checking a product against the allergy profile.
  */
 
 import { Ionicons } from '@expo/vector-icons';
@@ -7,24 +7,23 @@ import { View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { SafetyColours } from '../constants/safetyColours';
 import { styles } from '../styles/safety-badge.styles';
-import { ProductSafety } from '../types/product';
-import { describeSafety } from '../utils/productSafety';
+import { AllergenResult, describeSafety } from '../services/allergenService';
 
 // Icon shown for each safety level.
 const ICONS = {
-    safe: 'checkmark-circle',
-    caution: 'alert-circle',
-    unsafe: 'close-circle',
+    'no-match': 'checkmark-circle',
+    'may-contain': 'alert-circle',
+    contains: 'close-circle',
     unknown: 'help-circle'
 } as const;
 
 interface SafetyBadgeProps {
-    safety: ProductSafety;
+    safety: AllergenResult;
 }
 
 export default function SafetyBadge({ safety }: SafetyBadgeProps) {
 
-    const colours = SafetyColours[safety.level];
+    const colours = SafetyColours[safety.verdict];
     const description = describeSafety(safety);
 
     return (
@@ -32,7 +31,7 @@ export default function SafetyBadge({ safety }: SafetyBadgeProps) {
             style={[styles.badge, { backgroundColor: colours.background }]}
             accessibilityLabel={description}
         >
-            <Ionicons name={ICONS[safety.level]} size={14} color={colours.text} />
+            <Ionicons name={ICONS[safety.verdict]} size={14} color={colours.text} />
 
             <Text
                 variant="labelMedium"

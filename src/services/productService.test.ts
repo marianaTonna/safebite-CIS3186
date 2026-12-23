@@ -1,5 +1,5 @@
 import { afterEach, expect, it, jest } from '@jest/globals';
-import { lookupProduct, searchProducts } from './productService';
+import { getAlternativeProducts, lookupProduct, searchProducts } from './productService';
 
 afterEach(() => {
     jest.restoreAllMocks();
@@ -38,4 +38,19 @@ it('reads search tags and trims the English ingredient list', async () => {
     expect((await searchProducts('rice')).products[0]).toMatchObject({
         ingredients: 'Rice', traceTags: ['en:milk']
     });
+});
+
+it('excludes incomplete products and matching tags from alternatives', async () => {
+    const hits = [
+        { code: '1', ingredients_n: 2, allergens: ['en:fish'] },
+        { code: '2', ingredients_text: 'Rice', traces: ['en:milk'] },
+        { code: '3', ingredients_text: 'Rice' }
+    ];
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true, json: async () => ({ hits })
+    } as Response);
+    const { products } = await searchProducts('rice');
+    const source = { ...products[0], barcode: '4', categoryTags: ['en:rice'] };
+    const alternatives = await getAlternativeProducts(source, ['milk'], ['en:milk']);
+    expect(alternatives.map(p => p.barcode)).toEqual(['3']);
 });

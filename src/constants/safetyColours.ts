@@ -1,15 +1,15 @@
 /**
  * Safety Colours
  *
- * Colours used to show whether a product is safe for the user's allergy profile.
+ * Colours used to show the result of checking a product against the allergy profile.
  */
 
 import { Colours } from './colours';
-import { SafetyLevel } from '../types/product';
+import type { Verdict } from '../services/allergenService';
 
-export const SafetyColours: Record<SafetyLevel, { text: string; background: string }> = {
-    safe: { text: '#1F6B43', background: Colours.primaryLight },
-    caution: { text: '#8A5300', background: '#FFE4CD' },
-    unsafe: { text: '#B91C1C', background: '#FFDDD9' },
+export const SafetyColours: Record<Verdict, { text: string; background: string }> = {
+    'no-match': { text: '#1F6B43', background: Colours.primaryLight },
+    'may-contain': { text: '#8A5300', background: '#FFE4CD' },
+    contains: { text: '#B91C1C', background: '#FFDDD9' },
     unknown: { text: '#4B5563', background: '#F1F2F4' },
 };
