@@ -86,13 +86,14 @@ export async function addProductToList(product: Product): Promise<boolean> {
         )
     );
 
-    if (!existing.empty) {
+    if (existing.docs.some(item => (item.data().variantId ?? null) === (product.variantId ?? null))) {
         return false;
     }
 
     await addDoc(shoppingListCollection(uid), {
         name: product.name,
         barcode: product.barcode,
+        ...(product.variantId && { variantId: product.variantId, quantity: product.quantity }),
         brand: product.brand || null,
         imageUrl: product.imageUrl,
         checked: false,

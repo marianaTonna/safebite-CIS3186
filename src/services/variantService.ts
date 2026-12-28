@@ -4,8 +4,6 @@ import type { Product } from '../types/product';
 import { normaliseBarcode } from '../utils/barcode';
 import { getProductByBarcode } from './productService';
 
-export const VARIANT_LABEL = 'Team-added, unverified';
-
 function items(barcode: string) {
     return collection(db, 'productVariants', barcode, 'items');
 }

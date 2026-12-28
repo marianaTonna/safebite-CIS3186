@@ -5,12 +5,12 @@
 import { router } from 'expo-router';
 
 /**
- * Opens a product's details and safer alternatives.
+ * Opens a product's details and alternatives.
  * @param barcode - The product barcode.
  */
-export function openProduct(barcode: string) {
+export function openProduct(barcode: string, variantId?: string) {
     router.push({
         pathname: '/product-alternatives/[barcode]',
-        params: { barcode }
+        params: variantId ? { barcode, variantId } : { barcode }
     });
 }

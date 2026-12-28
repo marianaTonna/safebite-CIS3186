@@ -1,13 +1,13 @@
+import { productKey } from '../utils/barcode';
 /**
  * Saved Products Service
  *
  * Manages the authenticated user's favourite products and product history
  * stored in Cloud Firestore:
- *  - users/{uid}/favourites/{barcode}
- *  - users/{uid}/history/{barcode}
+ *  - users/{uid}/favourites/{productKey}
+ *  - users/{uid}/history/{productKey}
  *
- * Documents use the product barcode as their identifier, so a product can
- * only appear once in each collection.
+ * Variant keys include the team document ID. Ordinary products keep barcode keys.
  */
 
 import {
@@ -57,6 +57,7 @@ function requireUserId(): string {
 function toSavedData(product: Product) {
     return {
         barcode: product.barcode,
+        ...(product.variantId && { variantId: product.variantId, quantity: product.quantity }),
         name: product.name,
         brand: product.brand,
         imageUrl: product.imageUrl,
@@ -77,7 +78,7 @@ export async function addFavourite(product: Product): Promise<void> {
     const uid = requireUserId();
 
     await setDoc(
-        doc(savedProductsCollection(uid, 'favourites'), product.barcode),
+        doc(savedProductsCollection(uid, 'favourites'), productKey(product)),
         toSavedData(product)
     );
 }
@@ -85,11 +86,11 @@ export async function addFavourite(product: Product): Promise<void> {
 /**
  * Removes a product from the user's favourites.
  */
-export async function removeFavourite(barcode: string): Promise<void> {
+export async function removeFavourite(key: string): Promise<void> {
 
     const uid = requireUserId();
 
-    await deleteDoc(doc(savedProductsCollection(uid, 'favourites'), barcode));
+    await deleteDoc(doc(savedProductsCollection(uid, 'favourites'), key));
 }
 
 /**
@@ -105,7 +106,7 @@ export async function addToHistory(product: Product): Promise<void> {
     const uid = requireUserId();
     const historyRef = savedProductsCollection(uid, 'history');
 
-    await setDoc(doc(historyRef, product.barcode), toSavedData(product));
+    await setDoc(doc(historyRef, productKey(product)), toSavedData(product));
 
     // Remove the oldest entries once the history exceeds its limit.
     const entries = await getDocs(query(historyRef, orderBy('savedAt', 'desc')));
@@ -125,11 +126,11 @@ export async function addToHistory(product: Product): Promise<void> {
 /**
  * Removes a single product from the user's history.
  */
-export async function removeFromHistory(barcode: string): Promise<void> {
+export async function removeFromHistory(key: string): Promise<void> {
 
     const uid = requireUserId();
 
-    await deleteDoc(doc(savedProductsCollection(uid, 'history'), barcode));
+    await deleteDoc(doc(savedProductsCollection(uid, 'history'), key));
 }
 
 /**

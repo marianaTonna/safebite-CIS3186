@@ -1,3 +1,4 @@
+import { productKey } from '../utils/barcode';
 /**
  * Product History Screen
  *
@@ -126,7 +127,7 @@ export default function HistoryScreen() {
                     previousDate = viewedDate;
 
                     return (
-                        <View key={product.barcode}>
+                        <View key={productKey(product)}>
                             {showDate && (
                                 <Text variant="labelLarge" style={styles.dateHeading}>
                                     {viewedDate.toUpperCase()}
@@ -137,12 +138,12 @@ export default function HistoryScreen() {
                                 product={product}
                                 userAllergens={userAllergens}
                                 customAllergens={userProfile?.customAllergens}
-                                onPress={() => openProduct(product.barcode)}
+                                onPress={() => openProduct(product.barcode, product.variantId)}
                                 action={{
                                     icon: 'close',
                                     label: `Remove ${product.name} from history`,
                                     onPress: () =>
-                                        runUpdate(() => removeFromHistory(product.barcode)),
+                                        runUpdate(() => removeFromHistory(productKey(product))),
                                 }}
                             />
                         </View>

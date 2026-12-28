@@ -35,6 +35,7 @@ export interface Product {
  */
 export interface SavedProduct {
     variantId?: string;
+    quantity?: string;
     barcode: string;
     name: string;
     brand: string;
@@ -55,6 +56,7 @@ export interface ShoppingListItem {
     id: string;
     name: string;
     variantId?: string;
+    quantity?: string;
     barcode: string | null;
     brand: string | null;
     imageUrl: string | null;
