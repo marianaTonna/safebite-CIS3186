@@ -42,8 +42,8 @@ function getMessage(result: AllergenResult): string {
     }
 
     return result.verdict === 'no-match'
-        ? 'Based on the listed allergen tags. Always check the packaging.'
-        : 'The ingredient list is missing. Check the packaging.';
+        ? 'Based on the available product information. Always check the packaging.'
+        : result.reason + ' Check the packaging.';
 }
 
 export default function VerdictBanner({ result }: { result: AllergenResult }) {

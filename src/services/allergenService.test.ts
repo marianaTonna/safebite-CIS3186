@@ -37,3 +37,26 @@ it('reports no match with ingredients and no tags and retains the packaging warn
     expect(result.verdict).toBe('no-match');
     expect(describeSafety(result)).toBe('No match found – check the packaging');
 });
+
+const custom = [{ name: 'pea', synonyms: ['garden bean'] }];
+
+it('checks original wording and preserves a standard trace alongside a custom match', () => {
+    const result = checkAllergens({
+        ...empty, ingredients: 'Flour', originalIngredients: 'Garden beans', traceTags: ['en:milk']
+    }, ['milk'], custom);
+    expect(result.verdict).toBe('contains');
+    expect(result.contains[0].label).toBe('pea');
+    expect(result.mayContain[0].id).toBe('milk');
+});
+
+it('requires confirmed English for an unmatched custom check', () => {
+    const product = { ...empty, ingredients: 'Peanuts' };
+    for (const hasEnglishIngredients of [false, undefined]) {
+        const result = checkAllergens({ ...product, hasEnglishIngredients }, [], custom);
+        expect(result.verdict).toBe('unknown');
+        expect(describeSafety(result)).toContain('English');
+    }
+    expect(checkAllergens({ ...product, hasEnglishIngredients: true }, [], custom).verdict).toBe('no-match');
+    expect(checkAllergens(product, []).verdict).toBe('no-match');
+    expect(checkAllergens(empty, [], custom).reason).toContain('missing');
+});

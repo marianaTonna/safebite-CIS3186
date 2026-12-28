@@ -65,6 +65,7 @@ export default function FavouritesScreen() {
                         key={product.barcode}
                         product={product}
                         userAllergens={userAllergens}
+                        customAllergens={userProfile?.customAllergens}
                         onPress={() => openProduct(product.barcode)}
                         action={{
                             icon: 'heart',

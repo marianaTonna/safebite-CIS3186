@@ -1,3 +1,4 @@
+import type { CustomAllergen } from '../types/user';
 /**
  * Product Service
  *
@@ -28,6 +29,8 @@ const SEARCH_FIELDS = [
     'categories',
     'ingredients_text',
     'ingredients_text_en',
+    'ingredients_lc',
+    'lang',
     'nutriscore_grade'
 ].join(',');
 
@@ -159,24 +162,26 @@ function buildEnglishIngredients(ingredients: OffIngredient[]): string {
 function getIngredients(data: RawProduct) {
     const english = typeof data.ingredients_text_en === 'string' ? data.ingredients_text_en.trim() : '';
     const original = typeof data.ingredients_text === 'string' ? data.ingredients_text.trim() : '';
-    const language = data.ingredients_lc ?? data.lang ?? 'en';
+    const language = (data.ingredients_lc || data.lang || '').toLowerCase();
 
     if (english !== '') {
-        return { ingredients: english, originalIngredients: '', translatedFrom: '' };
+        return { ingredients: english, originalIngredients: original === english ? '' : original, hasEnglishIngredients: true, translatedFrom: '' };
     }
 
     if (language === 'en' || original === '' || !data.ingredients) {
-        return { ingredients: original, originalIngredients: '', translatedFrom: '' };
+        return { ingredients: original, originalIngredients: '', hasEnglishIngredients: language === 'en', translatedFrom: '' };
     }
 
     const translated = buildEnglishIngredients(data.ingredients);
 
     if (translated === '') {
-        return { ingredients: original, originalIngredients: '', translatedFrom: '' };
+        return { ingredients: original, originalIngredients: '', hasEnglishIngredients: language === 'en', translatedFrom: '' };
     }
 
     return {
         ingredients: translated.charAt(0).toUpperCase() + translated.slice(1),
+        // Taxonomy translations help display but may omit ingredients.
+        hasEnglishIngredients: false,
         originalIngredients: original,
         translatedFrom: LANGUAGES[language] ?? 'another language'
     };
@@ -355,6 +360,7 @@ export async function getAlternativeProducts(
     product: Product,
     userAllergens: string[],
     excludedTags: string[],
+    custom: CustomAllergen[] = [],
     maxResults = 10
 ): Promise<Product[]> {
 
@@ -390,7 +396,7 @@ export async function getAlternativeProducts(
             seenBarcodes.add(candidate.barcode);
 
             // Exclude both warnings and products with missing ingredient lists.
-            if (checkAllergens(candidate, userAllergens).verdict === 'no-match') {
+            if (checkAllergens(candidate, userAllergens, custom).verdict === 'no-match') {
                 alternatives.push(candidate);
             }
         }

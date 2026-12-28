@@ -183,6 +183,7 @@ export default function HomeScreen() {
                         key={product.barcode}
                         product={product}
                         userAllergens={userAllergens}
+                        customAllergens={userProfile?.customAllergens}
                         onPress={() => openProduct(product.barcode)}
                     />
                 ))}

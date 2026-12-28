@@ -118,7 +118,7 @@ export default function ProductScreen() {
 
     const product = result.product;
     const userAllergens = userProfile?.allergens ?? [];
-    const check = checkAllergens(product, userAllergens);
+    const check = checkAllergens(product, userAllergens, userProfile?.customAllergens);
     const translated = product.translatedFrom !== '';
     const ingredientsShown =
         translated && showOriginal ? product.originalIngredients : product.ingredients;
@@ -194,7 +194,7 @@ export default function ProductScreen() {
                 </Card.Content>
             </Card>
 
-            {userAllergens.length === 0 && (
+            {!userAllergens.length && !userProfile?.customAllergens?.length && (
                 <View
                     style={[styles.infoBox, { backgroundColor: theme.colors.secondaryContainer }]}
                 >

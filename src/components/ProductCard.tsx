@@ -1,3 +1,4 @@
+import type { CustomAllergen } from '../types/user';
 /**
  * Displays a product in a list with its image, name, brand and
  * safety status. Supports an optional action button, e.g. remove.
@@ -22,13 +23,14 @@ interface ProductCardAction {
 interface ProductCardProps {
     product: Product | SavedProduct;
     userAllergens: string[];
+    customAllergens?: CustomAllergen[];
     onPress: () => void;
     action?: ProductCardAction;
 }
 
-export default function ProductCard({ product, userAllergens, onPress, action }: ProductCardProps) {
+export default function ProductCard({ product, userAllergens, customAllergens, onPress, action }: ProductCardProps) {
     // Compare the product against the user's allergy profile.
-    const safety = checkAllergens(product, userAllergens);
+    const safety = checkAllergens(product, userAllergens, customAllergens);
 
     return (
         <Card mode="outlined" style={styles.card}>
