@@ -1,5 +1,5 @@
 import { VARIANT_LABEL } from '../constants/variants';
-import type { CustomAllergen } from '../types/user';
+import { activeHousehold, checkGroup } from '../services/householdService';
 /**
  * Displays a product in a list with its image, name, brand and
  * safety status. Supports an optional action button, e.g. remove.
@@ -11,7 +11,6 @@ import { Card, Icon, IconButton, Text } from 'react-native-paper';
 import { Colours } from '../constants/colours';
 import { styles } from '../styles/product-card.styles';
 import { Product, SavedProduct } from '../types/product';
-import { checkAllergens } from '../services/allergenService';
 import SafetyBadge from './SafetyBadge';
 
 interface ProductCardAction {
@@ -23,15 +22,14 @@ interface ProductCardAction {
 
 interface ProductCardProps {
     product: Product | SavedProduct;
-    userAllergens: string[];
-    customAllergens?: CustomAllergen[];
+    group: ReturnType<typeof activeHousehold>;
     onPress: () => void;
     action?: ProductCardAction;
 }
 
-export default function ProductCard({ product, userAllergens, customAllergens, onPress, action }: ProductCardProps) {
+export default function ProductCard({ product, group, onPress, action }: ProductCardProps) {
     // Compare the product against the user's allergy profile.
-    const safety = checkAllergens(product, userAllergens, customAllergens);
+    const safety = checkGroup(product, group);
 
     return (
         <Card mode="outlined" style={styles.card}>

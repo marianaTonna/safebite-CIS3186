@@ -6,7 +6,7 @@ import { styles } from '../styles/verdict-banner.styles';
 const VERDICTS: Record<Verdict, { icon: string; title: string; background: string; colour: string }> = {
     contains: {
         icon: 'close-circle',
-        title: 'Contains your allergens',
+        title: 'Contains selected allergens',
         background: '#FDE7E7',
         colour: '#B91C1C'
     },

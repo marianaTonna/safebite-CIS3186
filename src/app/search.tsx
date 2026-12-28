@@ -1,3 +1,4 @@
+import { useHousehold } from '../hooks/useHousehold';
 /**
  * Product Search Screen
  *
@@ -16,20 +17,20 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useAuth } from '../context/AuthContext';
 import { searchProducts } from '../services/productService';
 import { styles } from '../styles/search.styles';
 import { Product } from '../types/product';
 import { openProduct } from '../utils/navigation';
-import { checkAllergens, formatAllergenList, getAllergenTags } from '../services/allergenService';
+import { checkGroup } from '../services/householdService';
+import { formatAllergenList, getAllergenTags } from '../services/allergenService';
 
 export default function SearchScreen() {
     // A search term may be passed from the home screen.
     const params = useLocalSearchParams<{ q?: string }>();
 
     // Retrieve the user's allergy profile.
-    const { userProfile } = useAuth();
-    const userAllergens = userProfile?.allergens ?? [];
+    const group = useHousehold();
+    const userAllergens = group.allergens;
 
     const [searchTerm, setSearchTerm] = useState(params.q ?? '');
 
@@ -57,12 +58,12 @@ export default function SearchScreen() {
         unknown: 'Incomplete',
     };
     const [level, setLevel] = useState('all');
-    const custom = userProfile?.customAllergens ?? [];
+    const custom = group.customAllergens;
     const hasAllergies = userAllergens.length + custom.length > 0;
     const filtering = safeOnly && hasAllergies;
     // Open Food Facts only filters standard tags. Apply custom terms to each loaded page.
     const visibleResults = results.filter(product => {
-        const { verdict } = checkAllergens(product, userAllergens, custom);
+        const { verdict } = checkGroup(product, group);
         if (filtering && (verdict === 'contains' || verdict === 'may-contain')) return false;
         return level === 'all' || verdict === level;
     });
@@ -165,7 +166,7 @@ export default function SearchScreen() {
 
     return (
         <ScreenContainer>
-            <ScreenHeader title="Search products" />
+            <ScreenHeader title="Search products" description={'Checking for ' + group.people.map(p => p.name).join(', ')} />
 
             {/* Search input. */}
             <Searchbar
@@ -184,13 +185,13 @@ export default function SearchScreen() {
             <View style={styles.filterRow}>
                 <View style={styles.filterText}>
                     <Text variant="titleSmall" style={styles.filterLabel}>
-                        Hide products with my allergens
+                        Hide products with selected allergens
                     </Text>
 
                     <Text variant="bodySmall" style={styles.filterDescription}>
                         {hasAllergies
                             ? `Avoiding: ${[formatAllergenList(userAllergens), ...custom.map(item => item.name)].filter(Boolean).join(', ')}`
-                            : 'You have no allergens saved in your profile.'}
+                            : 'No allergies selected.'}
                     </Text>
                 </View>
 
@@ -198,7 +199,7 @@ export default function SearchScreen() {
                     value={filtering}
                     onValueChange={toggleSafeOnly}
                     disabled={!hasAllergies || loading}
-                    accessibilityLabel="Hide products with my allergens"
+                    accessibilityLabel="Hide products with selected allergens"
                 />
             </View>
 
@@ -249,8 +250,7 @@ export default function SearchScreen() {
                         <ProductCard
                             key={product.barcode}
                             product={product}
-                            userAllergens={userAllergens}
-                            customAllergens={userProfile?.customAllergens}
+                            group={group}
                             onPress={() => openProduct(product.barcode)}
                         />
                     ))}

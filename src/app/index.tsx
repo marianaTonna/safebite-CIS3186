@@ -1,3 +1,4 @@
+import { useHousehold } from '../hooks/useHousehold';
 import { productKey } from '../utils/barcode';
 /**
  * Home Screen
@@ -39,10 +40,11 @@ export default function HomeScreen() {
         return () => cancelAnimationFrame(frame);
     }, [setupUid, user, userProfile, router, setSetupUid]);
     const { isPremium } = useSubscription();
-    const userAllergens = userProfile?.allergens ?? [];
+    const group = useHousehold();
+    const userAllergens = group.allergens;
     const labels = [
         ...userAllergens.map(id => formatAllergenList([id])),
-        ...(userProfile?.customAllergens ?? []).map(item => item.name)
+        ...group.customAllergens.map(item => item.name)
     ];
 
     // Retrieve data for the shortcuts and recent products.
@@ -134,7 +136,7 @@ export default function HomeScreen() {
             <Pressable style={ui.panel} onPress={() => router.push('/allergies')}>
                 <View style={ui.row}>
                     <Text style={[ui.grow, ui.bold]} variant="titleMedium">
-                        Your active allergens
+                        Checking for {group.people.map(p => p.name).join(', ')}
                     </Text>
                     <Text>Edit ({labels.length})</Text>
                 </View>
@@ -187,8 +189,7 @@ export default function HomeScreen() {
                     <ProductCard
                         key={productKey(product)}
                         product={product}
-                        userAllergens={userAllergens}
-                        customAllergens={userProfile?.customAllergens}
+                        group={group}
                         onPress={() => openProduct(product.barcode, product.variantId)}
                     />
                 ))}

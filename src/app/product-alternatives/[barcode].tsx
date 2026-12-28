@@ -1,3 +1,4 @@
+import { useHousehold } from '../../hooks/useHousehold';
 import { productKey } from '../../utils/barcode';
 import { VARIANT_LABEL } from '../../constants/variants';
 import { getSelectedProduct } from '../../services/variantService';
@@ -22,7 +23,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator, Button, Icon, Text } from 'react-native-paper';
-import { useAuth } from '../../context/AuthContext';
 import { useIsFavourite } from '../../hooks/useSavedProducts';
 import { getAlternativeProducts } from '../../services/productService';
 import { addFavourite, addToHistory, removeFavourite } from '../../services/savedProductsService';
@@ -30,14 +30,15 @@ import { addProductToList } from '../../services/shoppingListService';
 import { styles } from '../../styles/product-alternatives.styles';
 import { Product } from '../../types/product';
 import { openProduct } from '../../utils/navigation';
-import { getAllergenTags, checkAllergens } from '../../services/allergenService';
+import { checkGroup } from '../../services/householdService';
+import { getAllergenTags } from '../../services/allergenService';
 
 export default function ProductAlternativesScreen() {
     const { barcode, variantId } = useLocalSearchParams<{ barcode: string; variantId?: string }>();
 
     // Retrieve the user's allergy profile.
-    const { userProfile } = useAuth();
-    const userAllergens = userProfile?.allergens ?? [];
+    const group = useHousehold();
+    const userAllergens = group.allergens;
 
     const isFavourite = useIsFavourite(productKey({ barcode, variantId }));
 
@@ -107,7 +108,7 @@ export default function ProductAlternativesScreen() {
     }, [barcode, variantId]);
 
     // Find alternatives once the product and allergy profile are available.
-    const allergenKey = userAllergens.join(',');
+
 
     useEffect(() => {
         if (!product) {
@@ -115,7 +116,7 @@ export default function ProductAlternativesScreen() {
         }
 
         let cancelled = false;
-        const allergens = allergenKey ? allergenKey.split(',') : [];
+        const allergens = group.allergens;
 
         async function loadAlternatives(current: Product) {
             setLoadingAlternatives(true);
@@ -126,7 +127,7 @@ export default function ProductAlternativesScreen() {
                     current,
                     allergens,
                     getAllergenTags(allergens),
-                    userProfile?.customAllergens,
+                    group.customAllergens,
                 );
 
                 if (!cancelled) {
@@ -150,7 +151,7 @@ export default function ProductAlternativesScreen() {
         return () => {
             cancelled = true;
         };
-    }, [product, allergenKey, userProfile?.customAllergens]);
+    }, [product, group]);
 
     /**
      * Adds or removes the product from the user's favourites.
@@ -232,7 +233,7 @@ export default function ProductAlternativesScreen() {
         );
     }
 
-    const safety = checkAllergens(product, userAllergens, userProfile?.customAllergens);
+    const safety = checkGroup(product, group);
 
     return (
         <ScreenContainer>
@@ -273,6 +274,7 @@ export default function ProductAlternativesScreen() {
                     </Text>
 
                     {product.variantId && <Text>{VARIANT_LABEL} {product.quantity}</Text>}
+                    <Text>Checking for {group.people.map(p => p.name).join(', ')}</Text>
                     <SafetyBadge safety={safety} />
                     <Button
                         icon="information-outline"
@@ -328,13 +330,13 @@ export default function ProductAlternativesScreen() {
                 {safety.verdict === 'no-match' ? 'Similar products' : 'Alternatives to explore'}
             </Text>
 
-            {!userAllergens.length && !userProfile?.customAllergens?.length && (
+            {!userAllergens.length && !group.customAllergens?.length && (
                 <Text variant="bodyMedium" style={styles.hint}>
                     Add allergens to your profile to get personalised alternatives.
                 </Text>
             )}
 
-            {loadingAlternatives ? (
+            {!group.people.length ? <Text>Allergy profile unavailable.</Text> : loadingAlternatives ? (
                 <ActivityIndicator size="large" style={styles.alternativesLoading} />
             ) : alternativesError ? (
                 <FeedbackMessage message={alternativesError} />
@@ -345,12 +347,11 @@ export default function ProductAlternativesScreen() {
                     message="We couldn't find similar products matching your filters."
                 />
             ) : (
-                alternatives.map((alternative) => (
+                alternatives.filter(item => checkGroup(item, group).verdict === 'no-match').map((alternative) => (
                     <ProductCard
                         key={productKey(alternative)}
                         product={alternative}
-                        userAllergens={userAllergens}
-                        customAllergens={userProfile?.customAllergens}
+                        group={group}
                         onPress={() => openProduct(alternative.barcode, alternative.variantId)}
                     />
                 ))

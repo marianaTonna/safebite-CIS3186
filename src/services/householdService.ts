@@ -59,13 +59,13 @@ export function activeHousehold(profile: Profile | null) {
     }
     // Search can filter on the union. Retain every synonym even for shared ingredient names.
     const allergens = [...new Set(people.flatMap(p => p.allergens))];
-    const terms = new Map<string, Set<string>>();
+    const terms = new Map<string, { name: string; aliases: Set<string> }>();
     for (const item of people.flatMap(p => p.customAllergens)) {
         const key = item.name.toLowerCase();
-        if (!terms.has(key)) terms.set(key, new Set());
-        for (const alias of item.synonyms) terms.get(key)?.add(alias);
+        if (!terms.has(key)) terms.set(key, { name: item.name, aliases: new Set<string>() });
+        for (const alias of item.synonyms) terms.get(key)?.aliases.add(alias);
     }
-    const customAllergens = Array.from(terms, ([name, aliases]) => ({ name, synonyms: [...aliases] }));
+    const customAllergens = Array.from(terms.values(), ({ name, aliases }) => ({ name, synonyms: [...aliases] }));
     return { people, allergens, customAllergens };
 }
 
@@ -75,10 +75,15 @@ export function checkHousehold(product: Parameters<typeof checkAllergens>[0], gr
     const results = group.people.map(person => ({
         person, result: checkAllergens(product, person.allergens, person.customAllergens)
     })).sort((a, b) => priority[b.result.verdict] - priority[a.result.verdict]);
+    return { overall: checkGroup(product, group), results };
+}
+
+// List cards need only the combined verdict, without repeating the check for every member.
+export function checkGroup(product: Parameters<typeof checkAllergens>[0], group: ReturnType<typeof activeHousehold>) {
     const overall = checkAllergens(product, group.allergens, group.customAllergens);
-    if (!results.length) {
+    if (!group.people.length) {
         overall.verdict = 'unknown';
         overall.reason = 'No allergy profile is available.';
     }
-    return { overall, results };
+    return overall;
 }

@@ -1,3 +1,4 @@
+import { useHousehold } from '../hooks/useHousehold';
 import { productKey } from '../utils/barcode';
 /**
  * Favourite Products Screen
@@ -15,15 +16,13 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useState } from 'react';
 import { ActivityIndicator } from 'react-native-paper';
 import { Colours } from '../constants/colours';
-import { useAuth } from '../context/AuthContext';
 import { useSavedProducts } from '../hooks/useSavedProducts';
 import { removeFavourite } from '../services/savedProductsService';
 import { styles } from '../styles/saved-products.styles';
 import { openProduct } from '../utils/navigation';
 
 export default function FavouritesScreen() {
-    const { userProfile } = useAuth();
-    const userAllergens = userProfile?.allergens ?? [];
+    const group = useHousehold();
 
     // Retrieve the user's favourites in real time.
     const { products, loading, error: loadError } = useSavedProducts('favourites');
@@ -65,8 +64,7 @@ export default function FavouritesScreen() {
                     <ProductCard
                         key={productKey(product)}
                         product={product}
-                        userAllergens={userAllergens}
-                        customAllergens={userProfile?.customAllergens}
+                        group={group}
                         onPress={() => openProduct(product.barcode, product.variantId)}
                         action={{
                             icon: 'heart',
