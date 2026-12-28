@@ -16,25 +16,30 @@ import { ActivityIndicator, Button, Chip, Icon, Text, TextInput, useTheme } from
 import PrimaryButton from '../components/PrimaryButton';
 import { ALLERGENS } from '../constants/allergens';
 import { useAuth } from '../context/AuthContext';
-import { updateUserAllergens } from '../services/userService';
+import { householdError, newMemberId, saveHousehold, updateUserAllergens } from '../services/userService';
 import { MAX_CUSTOM, validateCustom } from '../utils/customAllergens';
 import { styles } from '../styles/allergies.styles';
 
 export default function AllergiesScreen() {
     //Provide navigation and Material 3 theme colours.
     const router = useRouter();
-    const { setup } = useLocalSearchParams<{ setup?: string }>();
+    const { setup, person } = useLocalSearchParams<{ setup?: string; person?: string }>();
     const theme = useTheme();
 
     //Retrieve the authenticated user's profile.
     const { userProfile, loading } = useAuth();
 
-    //Initialise selections using the saved allergy profile.
+    const member = userProfile?.household?.members.find(p => p.id === person);
+    const target = person ? member : userProfile;
+    const [nameDraft, setNameDraft] = useState<string>();
+    const name = nameDraft ?? member?.name ?? '';
+    const back = person ? '/household' : setup === '1' ? '/' : '/profile';
+    const backLabel = person ? 'Back to Household' : setup === '1' ? 'Skip for now' : 'Back to Profile';
     // Use the live profile until the first edit, including when Firestore loads late.
     const [selection, setSelectedAllergens] = useState<string[]>();
-    const selectedAllergens = selection ?? userProfile?.allergens ?? [];
+    const selectedAllergens = selection ?? target?.allergens ?? [];
     const [draft, setDraft] = useState<{ name: string; aliases: string }[]>();
-    const rows = draft ?? (userProfile?.customAllergens ?? []).map(item => ({
+    const rows = draft ?? (target?.customAllergens ?? []).map(item => ({
         name: item.name, aliases: item.synonyms.join(', ')
     }));
 
@@ -80,6 +85,17 @@ export default function AllergiesScreen() {
         setSaving(true);
 
         try {
+            if (person) {
+                await saveHousehold({
+                    type: person === 'new' ? 'add' : 'edit',
+                    member: {
+                        id: person === 'new' ? newMemberId() : person, name,
+                        selected: true, allergens: selectedAllergens, customAllergens: custom
+                    }
+                });
+                router.navigate('/household');
+                return;
+            }
             await updateUserAllergens(selectedAllergens, custom);
 
             // Returns the user to their profile.
@@ -87,7 +103,7 @@ export default function AllergiesScreen() {
         } catch (error) {
             console.error('Allergy update failed:', error);
 
-            setError('Unable to save your allergies. Please try again.');
+            setError(person ? householdError(error) : 'Unable to save your allergies. Please try again.');
         } finally {
             setSaving(false);
         }
@@ -103,12 +119,12 @@ export default function AllergiesScreen() {
     }
 
     //Prevent editing when the profile is unavailable.
-    if (!userProfile) {
+    if (!userProfile || (person && person !== 'new' && !member)) {
         return (
             <ScreenContainer>
                 <BackLink
-                    label={setup === '1' ? 'Skip for now' : 'Back to Profile'}
-                    destination={setup === '1' ? '/' : '/profile'}
+                    label={backLabel}
+                    destination={back}
                 />
 
                 <FeedbackMessage message="Your allergy profile is currently unavailable." />
@@ -120,16 +136,21 @@ export default function AllergiesScreen() {
         <ScreenContainer>
             {/* Navigation back to the profile screen. */}
             <BackLink
-                label={setup === '1' ? 'Skip for now' : 'Back to Profile'}
-                destination={setup === '1' ? '/' : '/profile'}
+                label={backLabel}
+                destination={back}
                 disabled={saving}
             />
 
             {/* Screen heading and instructions. */}
             <ScreenHeader
-                title="Select your allergens"
-                description="Select the allergens you need to avoid."
+                title={person ? "Household allergies" : "Select your allergens"}
+                description={person ? "Select the allergens this person needs to avoid." : "Select the allergens you need to avoid."}
             />
+
+            {person && (
+                <TextInput mode="outlined" label="Name or nickname" value={name}
+                    onChangeText={setNameDraft} disabled={saving} />
+            )}
 
             {/* Displays the number of selected allergens. */}
             <Chip
@@ -281,7 +302,7 @@ export default function AllergiesScreen() {
             }}>
                 Clear all allergies
             </Button>
-            <PrimaryButton title="Save & continue" onPress={handleSave} loading={saving} />
+            <PrimaryButton title={person ? "Save person" : "Save & continue"} onPress={handleSave} loading={saving} />
         </ScreenContainer>
     );
 }

@@ -282,9 +282,7 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
             {results.map(({ person, result }) => (
                 <View key={person.id} style={styles.chipSection}>
                     <Text variant="titleSmall">{person.name}</Text>
-                    <Text>{person.allergens.length || person.customAllergens.length
-                        ? describeSafety(result)
-                        : 'No allergies configured. Check the packaging.'}</Text>
+                    <Text>{describeSafety(result)}</Text>
                 </View>
             ))}
 

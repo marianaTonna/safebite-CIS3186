@@ -38,7 +38,7 @@ export default function ProductAlternativesScreen() {
 
     // Retrieve the user's allergy profile.
     const group = useHousehold();
-    const userAllergens = group.allergens;
+
 
     const isFavourite = useIsFavourite(productKey({ barcode, variantId }));
 
@@ -234,6 +234,7 @@ export default function ProductAlternativesScreen() {
     }
 
     const safety = checkGroup(product, group);
+    const visibleAlternatives = alternatives.filter(item => checkGroup(item, group).verdict === 'no-match');
 
     return (
         <ScreenContainer>
@@ -330,9 +331,9 @@ export default function ProductAlternativesScreen() {
                 {safety.verdict === 'no-match' ? 'Similar products' : 'Alternatives to explore'}
             </Text>
 
-            {!userAllergens.length && !group.customAllergens?.length && (
+            {group.people.some(p => !p.allergens.length && !p.customAllergens.length) && (
                 <Text variant="bodyMedium" style={styles.hint}>
-                    Add allergens to your profile to get personalised alternatives.
+                    Add allergies to each selected profile to see alternatives.
                 </Text>
             )}
 
@@ -340,14 +341,14 @@ export default function ProductAlternativesScreen() {
                 <ActivityIndicator size="large" style={styles.alternativesLoading} />
             ) : alternativesError ? (
                 <FeedbackMessage message={alternativesError} />
-            ) : alternatives.length === 0 ? (
+            ) : visibleAlternatives.length === 0 ? (
                 <EmptyState
                     icon="leaf"
                     title="No alternatives found"
                     message="We couldn't find similar products matching your filters."
                 />
             ) : (
-                alternatives.filter(item => checkGroup(item, group).verdict === 'no-match').map((alternative) => (
+                visibleAlternatives.map((alternative) => (
                     <ProductCard
                         key={productKey(alternative)}
                         product={alternative}

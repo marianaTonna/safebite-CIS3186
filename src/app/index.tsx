@@ -133,7 +133,7 @@ export default function HomeScreen() {
                     <Icon source="qrcode-scan" color={c.surface} size={36} />
                 </View>
             </View>
-            <Pressable style={ui.panel} onPress={() => router.push('/allergies')}>
+            <Pressable style={ui.panel} onPress={() => router.push('/household')}>
                 <View style={ui.row}>
                     <Text style={[ui.grow, ui.bold]} variant="titleMedium">
                         Checking for {group.people.map(p => p.name).join(', ')}

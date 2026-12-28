@@ -72,9 +72,14 @@ export function activeHousehold(profile: Profile | null) {
 const priority: Record<Verdict, number> = { contains: 3, 'may-contain': 2, unknown: 1, 'no-match': 0 };
 
 export function checkHousehold(product: Parameters<typeof checkAllergens>[0], group: ReturnType<typeof activeHousehold>) {
-    const results = group.people.map(person => ({
-        person, result: checkAllergens(product, person.allergens, person.customAllergens)
-    })).sort((a, b) => priority[b.result.verdict] - priority[a.result.verdict]);
+    const results = group.people.map(person => {
+        const result = checkAllergens(product, person.allergens, person.customAllergens);
+        if (!person.allergens.length && !person.customAllergens.length) {
+            result.verdict = 'unknown';
+            result.reason = 'No allergies configured.';
+        }
+        return { person, result };
+    }).sort((a, b) => priority[b.result.verdict] - priority[a.result.verdict]);
     return { overall: checkGroup(product, group), results };
 }
 
@@ -84,6 +89,10 @@ export function checkGroup(product: Parameters<typeof checkAllergens>[0], group:
     if (!group.people.length) {
         overall.verdict = 'unknown';
         overall.reason = 'No allergy profile is available.';
+    } else if (overall.verdict === 'no-match' &&
+        group.people.some(p => !p.allergens.length && !p.customAllergens.length)) {
+        overall.verdict = 'unknown';
+        overall.reason = 'A selected profile has no allergies configured.';
     }
     return overall;
 }

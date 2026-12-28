@@ -56,6 +56,7 @@ function RootNavigator() {
                     <Stack.Screen name="explore" />
                     <Stack.Screen name="profile" />
                     <Stack.Screen name="allergies" />
+                    <Stack.Screen name="household" />
                     <Stack.Screen name="edit-profile" />
                     <Stack.Screen name="change-email" />
                     <Stack.Screen name="change-password" />
