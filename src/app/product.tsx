@@ -1,3 +1,4 @@
+import { useHousehold } from '../hooks/useHousehold';
 import { ui } from '../styles/home.styles';
 import {
     IconButton,
@@ -25,8 +26,8 @@ import ScreenContainer from '@/components/ScreenContainer';
 import ScreenHeader from '@/components/ScreenHeader';
 import VerdictBanner from '@/components/VerdictBanner';
 import { Allergen } from '../constants/allergens';
-import { useAuth } from '../context/AuthContext';
-import { checkAllergens } from '../services/allergenService';
+import { checkHousehold } from '../services/householdService';
+import { describeSafety } from '../services/allergenService';
 import { lookupProduct } from '../services/productService';
 import { getSelectedProduct, scanProducts, ScanResult } from '../services/variantService';
 import { VARIANT_LABEL } from '../constants/variants';
@@ -44,7 +45,7 @@ export default function ProductScreen() {
 function ProductDetails({ barcode, source, variantId }: ProductParams) {
     const router = useRouter();
     const theme = useTheme();
-    const { userProfile } = useAuth();
+    const group = useHousehold();
 
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
@@ -181,8 +182,8 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
     }
 
     const product = result.product;
-    const userAllergens = userProfile?.allergens ?? [];
-    const check = checkAllergens(product, userAllergens, userProfile?.customAllergens);
+    const userAllergens = group.allergens;
+    const { overall: check, results } = checkHousehold(product, group);
     const translated = product.translatedFrom !== '';
     const ingredientsShown =
         translated && showOriginal ? product.originalIngredients : product.ingredients;
@@ -259,7 +260,7 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
                 </Card.Content>
             </Card>
 
-            {!userAllergens.length && !userProfile?.customAllergens?.length && (
+            {!userAllergens.length && !group.customAllergens.length && (
                 <View
                     style={[styles.infoBox, { backgroundColor: theme.colors.secondaryContainer }]}
                 >
@@ -272,15 +273,21 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
                         variant="bodySmall"
                         style={[styles.infoText, { color: theme.colors.onSecondaryContainer }]}
                     >
-                        Add allergies to your profile to check this product.
+                        Add allergies to the selected profiles to check this product.
                     </Text>
                 </View>
             )}
 
             <VerdictBanner result={check} />
+            {results.map(({ person, result }) => (
+                <View key={person.id} style={styles.chipSection}>
+                    <Text variant="titleSmall">{person.name}</Text>
+                    <Text>{describeSafety(result)}</Text>
+                </View>
+            ))}
 
-            <AllergenChips title="Contains (your allergens)" allergens={check.contains} />
-            <AllergenChips title="May contain (your allergens)" allergens={check.mayContain} />
+            <AllergenChips title="Contains (selected profiles)" allergens={check.contains} />
+            <AllergenChips title="May contain (selected profiles)" allergens={check.mayContain} />
             <AllergenChips title="Other allergens listed" allergens={check.otherAllergens} />
 
             <View style={[ui.stack, { marginBottom: 16 }]}>

@@ -1,3 +1,4 @@
+import { useHousehold } from '../hooks/useHousehold';
 import { productKey } from '../utils/barcode';
 /**
  * Product History Screen
@@ -15,7 +16,6 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
-import { useAuth } from '../context/AuthContext';
 import { useSavedProducts } from '../hooks/useSavedProducts';
 import { clearHistory, removeFromHistory } from '../services/savedProductsService';
 import { styles } from '../styles/saved-products.styles';
@@ -52,8 +52,7 @@ function formatViewedDate(product: SavedProduct): string {
 }
 
 export default function HistoryScreen() {
-    const { userProfile } = useAuth();
-    const userAllergens = userProfile?.allergens ?? [];
+    const group = useHousehold();
 
     // Retrieve the user's history in real time.
     const { products, loading, error: loadError } = useSavedProducts('history');
@@ -136,8 +135,7 @@ export default function HistoryScreen() {
 
                             <ProductCard
                                 product={product}
-                                userAllergens={userAllergens}
-                                customAllergens={userProfile?.customAllergens}
+                                group={group}
                                 onPress={() => openProduct(product.barcode, product.variantId)}
                                 action={{
                                     icon: 'close',

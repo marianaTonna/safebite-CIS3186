@@ -1,3 +1,4 @@
+import { changeHousehold, defaultHousehold, type HouseholdChange } from './householdService';
 import type { CustomAllergen } from '../types/user';
 import { validateCustom } from '../utils/customAllergens';
 /**
@@ -5,7 +6,7 @@ import { validateCustom } from '../utils/customAllergens';
  */
 
 import { EmailAuthProvider, reauthenticateWithCredential, reload, updateProfile, verifyBeforeUpdateEmail } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { collection, runTransaction, doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import { ALLERGENS } from '../constants/allergens';
 
@@ -230,4 +231,27 @@ export async function syncUserEmail(
 
     // Confirms that synchronisation was successful.
     return true;
+}
+// Generate a stable local ID without creating a separate account or document.
+export function newMemberId() {
+    return doc(collection(db, 'users')).id;
+}
+
+export async function saveHousehold(change: HouseholdChange) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Sign in to manage your household.');
+    const ref = doc(db, 'users', user.uid);
+    // Recheck the five-person limit against the latest document on every retry.
+    await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(ref);
+        if (!snapshot.exists()) throw new Error('Profile unavailable.');
+        const household = changeHousehold(snapshot.data().household ?? defaultHousehold, change);
+        transaction.update(ref, { household, updatedAt: serverTimestamp() });
+    });
+}
+
+export function householdError(error: unknown) {
+    return error instanceof Error && !('code' in error)
+        ? error.message
+        : 'Unable to save your household. Check your connection and account permissions.';
 }

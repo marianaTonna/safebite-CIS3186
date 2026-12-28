@@ -108,6 +108,14 @@ export default function ProfileScreen() {
                     onPress={() => router.push('/allergies')}
                 />
                 <Divider />
+                <List.Item
+                    title="Household"
+                    description="Choose who to check and manage their allergies"
+                    disabled={!userProfile}
+                    left={props => <List.Icon {...props} icon="account-group-outline" />}
+                    onPress={() => router.push('/household')}
+                />
+                <Divider />
                 <FeedbackButton />
             </Card>
             <Text variant="titleMedium" style={ui.bold}>
