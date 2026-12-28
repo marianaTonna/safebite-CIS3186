@@ -102,7 +102,7 @@ export default function ProfileScreen() {
             <Card mode="outlined">
                 <List.Item
                     title="Allergy preferences"
-                    description={allergenCount + ' of 14 allergens active'}
+                    description={allergenCount + ' standard, ' + (userProfile?.customAllergens?.length ?? 0) + ' custom'}
                     disabled={!userProfile}
                     left={(props) => <List.Icon {...props} icon="format-list-checks" />}
                     onPress={() => router.push('/allergies')}

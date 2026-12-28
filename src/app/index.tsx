@@ -39,6 +39,10 @@ export default function HomeScreen() {
     }, [setupUid, user, userProfile, router, setSetupUid]);
     const { isPremium } = useSubscription();
     const userAllergens = userProfile?.allergens ?? [];
+    const labels = [
+        ...userAllergens.map(id => formatAllergenList([id])),
+        ...(userProfile?.customAllergens ?? []).map(item => item.name)
+    ];
 
     // Retrieve data for the shortcuts and recent products.
     const { items } = useShoppingList();
@@ -131,13 +135,13 @@ export default function HomeScreen() {
                     <Text style={[ui.grow, ui.bold]} variant="titleMedium">
                         Your active allergens
                     </Text>
-                    <Text>Edit ({userAllergens.length})</Text>
+                    <Text>Edit ({labels.length})</Text>
                 </View>
                 <View style={ui.wrap}>
-                    {userAllergens.length ? (
-                        userAllergens.map((id) => (
-                            <Text key={id} style={ui.tag}>
-                                {formatAllergenList([id])}
+                    {labels.length ? (
+                        labels.map((label, index) => (
+                            <Text key={index} style={ui.tag}>
+                                {label}
                             </Text>
                         ))
                     ) : (
