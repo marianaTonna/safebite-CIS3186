@@ -1,3 +1,6 @@
+import { productKey } from '../../utils/barcode';
+import { VARIANT_LABEL } from '../../constants/variants';
+import { getSelectedProduct } from '../../services/variantService';
 /**
  * Product Alternatives Screen
  *
@@ -21,7 +24,7 @@ import { View } from 'react-native';
 import { ActivityIndicator, Button, Icon, Text } from 'react-native-paper';
 import { useAuth } from '../../context/AuthContext';
 import { useIsFavourite } from '../../hooks/useSavedProducts';
-import { getAlternativeProducts, getProductByBarcode } from '../../services/productService';
+import { getAlternativeProducts } from '../../services/productService';
 import { addFavourite, addToHistory, removeFavourite } from '../../services/savedProductsService';
 import { addProductToList } from '../../services/shoppingListService';
 import { styles } from '../../styles/product-alternatives.styles';
@@ -30,13 +33,13 @@ import { openProduct } from '../../utils/navigation';
 import { getAllergenTags, checkAllergens } from '../../services/allergenService';
 
 export default function ProductAlternativesScreen() {
-    const { barcode } = useLocalSearchParams<{ barcode: string }>();
+    const { barcode, variantId } = useLocalSearchParams<{ barcode: string; variantId?: string }>();
 
     // Retrieve the user's allergy profile.
     const { userProfile } = useAuth();
     const userAllergens = userProfile?.allergens ?? [];
 
-    const isFavourite = useIsFavourite(barcode);
+    const isFavourite = useIsFavourite(productKey({ barcode, variantId }));
 
     const [product, setProduct] = useState<Product | null>(null);
     const [loadingProduct, setLoadingProduct] = useState(true);
@@ -63,7 +66,7 @@ export default function ProductAlternativesScreen() {
             setActionError('');
 
             try {
-                const result = await getProductByBarcode(barcode);
+                const result = await getSelectedProduct(barcode, variantId);
 
                 if (cancelled) {
                     return;
@@ -71,7 +74,7 @@ export default function ProductAlternativesScreen() {
 
                 if (!result) {
                     setProduct(null);
-                    setProductError('This product could not be found in Open Food Facts.');
+                    setProductError('This product could not be found. Check the packaging.');
                     return;
                 }
 
@@ -101,7 +104,7 @@ export default function ProductAlternativesScreen() {
         return () => {
             cancelled = true;
         };
-    }, [barcode]);
+    }, [barcode, variantId]);
 
     // Find alternatives once the product and allergy profile are available.
     const allergenKey = userAllergens.join(',');
@@ -163,7 +166,7 @@ export default function ProductAlternativesScreen() {
 
         try {
             if (isFavourite) {
-                await removeFavourite(product.barcode);
+                await removeFavourite(productKey(product));
                 setMessage('Removed from favourites.');
             } else {
                 await addFavourite(product);
@@ -269,13 +272,17 @@ export default function ProductAlternativesScreen() {
                         Barcode: {product.barcode}
                     </Text>
 
+                    {product.variantId && <Text>{VARIANT_LABEL} {product.quantity}</Text>}
                     <SafetyBadge safety={safety} />
                     <Button
                         icon="information-outline"
                         onPress={() =>
                             router.push({
                                 pathname: '/product',
-                                params: { barcode: product.barcode, source: 'alternatives' },
+                                params: {
+                                    barcode: product.barcode, source: 'alternatives',
+                                    ...(product.variantId && { variantId: product.variantId }),
+                                },
                             })
                         }
                     >
@@ -340,11 +347,11 @@ export default function ProductAlternativesScreen() {
             ) : (
                 alternatives.map((alternative) => (
                     <ProductCard
-                        key={alternative.barcode}
+                        key={productKey(alternative)}
                         product={alternative}
                         userAllergens={userAllergens}
                         customAllergens={userProfile?.customAllergens}
-                        onPress={() => openProduct(alternative.barcode)}
+                        onPress={() => openProduct(alternative.barcode, alternative.variantId)}
                     />
                 ))
             )}

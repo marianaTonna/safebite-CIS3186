@@ -27,16 +27,25 @@ import VerdictBanner from '@/components/VerdictBanner';
 import { Allergen } from '../constants/allergens';
 import { useAuth } from '../context/AuthContext';
 import { checkAllergens } from '../services/allergenService';
-import { LookupResult, lookupProduct } from '../services/productService';
+import { lookupProduct } from '../services/productService';
+import { getSelectedProduct, scanProducts, ScanResult } from '../services/variantService';
+import { VARIANT_LABEL } from '../constants/variants';
+import { productKey } from '../utils/barcode';
 import { styles } from '../styles/product.styles';
 
+type ProductParams = { barcode: string; source?: string; variantId?: string };
+
 export default function ProductScreen() {
-    const { barcode, source } = useLocalSearchParams<{ barcode: string; source?: string }>();
+    const params = useLocalSearchParams<ProductParams>();
+    // A different route must not briefly show the previous product or its verdict.
+    return <ProductDetails key={JSON.stringify([params.barcode, params.variantId, params.source])} {...params} />;
+}
+
+function ProductDetails({ barcode, source, variantId }: ProductParams) {
     const router = useRouter();
     const theme = useTheme();
     const { userProfile } = useAuth();
 
-    const favourite = useIsFavourite(barcode);
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
     async function save(action: () => Promise<string>) {
@@ -50,25 +59,38 @@ export default function ProductScreen() {
         }
     }
     const [loading, setLoading] = useState(true);
-    const [result, setResult] = useState<LookupResult | null>(null);
+    const [result, setResult] = useState<ScanResult | null>(null);
+    const key = result?.status === 'found' ? productKey(result.product) : '';
+    const favourite = useIsFavourite(key);
     const [showOriginal, setShowOriginal] = useState(false);
 
     const [attempt, retry] = useState(0);
     useEffect(() => {
         let current = true;
-        lookupProduct(barcode).then((lookup) => {
+        // Saved items and alternatives already identify a product. Only fresh scans need a picker.
+        async function load(): Promise<ScanResult> {
+            if (variantId) {
+                const product = await getSelectedProduct(barcode, variantId);
+                return product ? { status: 'found', product } : { status: 'not-found' };
+            }
+            return source === 'alternatives' ? lookupProduct(barcode) : scanProducts(barcode);
+        }
+        load().catch(() => ({ status: 'error' } as const)).then(lookup => {
             if (!current) return;
-            if (lookup.status === 'found')
-                void addToHistory(lookup.product).catch(() =>
-                    setMessage('Unable to save scan history.'),
-                );
             setResult(lookup);
             setLoading(false);
         });
         return () => {
             current = false;
         };
-    }, [barcode, attempt]);
+    }, [barcode, variantId, source, attempt]);
+
+    // Opening the picker or declining its suggestions must not create history entries.
+    useEffect(() => {
+        if (result?.status === 'found') {
+            void addToHistory(result.product).catch(() => setMessage('Unable to save scan history.'));
+        }
+    }, [result]);
 
     if (loading || result === null) {
         return (
@@ -116,6 +138,48 @@ export default function ProductScreen() {
         );
     }
 
+    if (result.status === 'choose') {
+        return (
+            <ScreenContainer>
+                <BackLink label="Back to Scanner" destination="/scan" />
+                <ScreenHeader
+                    title="Which product do you have?"
+                    description="Compare the name, brand and quantity. Always check the packaging."
+                />
+                {result.incomplete && (
+                    <View style={styles.chipSection}>
+                        <Text accessibilityRole="alert">
+                            Some product information could not be loaded. This list may be incomplete.
+                        </Text>
+                        <Button onPress={() => { setLoading(true); retry(n => n + 1); }}>Try again</Button>
+                    </View>
+                )}
+                {result.products.map(item => (
+                    <Card
+                        mode="outlined"
+                        style={styles.card}
+                        key={productKey(item)}
+                        onPress={() => setResult({ status: 'found', product: item })}
+                    >
+                        <Card.Content style={ui.row}>
+                            {item.imageUrl ? (
+                                <Image source={item.imageUrl} style={styles.thumbnail} contentFit="contain" />
+                            ) : <Icon source="image-off-outline" size={40} />}
+                            <View style={ui.grow}>
+                                <Text variant="titleMedium">{item.name}</Text>
+                                <Text>{item.brand || 'Brand unknown'} · {item.quantity || 'Quantity unknown'}</Text>
+                                <Text variant="labelMedium">
+                                    {item.variantId ? VARIANT_LABEL : 'Open Food Facts'}
+                                </Text>
+                            </View>
+                        </Card.Content>
+                    </Card>
+                ))}
+                <Button mode="outlined" onPress={() => router.navigate('/scan')}>None of these</Button>
+            </ScreenContainer>
+        );
+    }
+
     const product = result.product;
     const userAllergens = userProfile?.allergens ?? [];
     const check = checkAllergens(product, userAllergens, userProfile?.customAllergens);
@@ -140,7 +204,7 @@ export default function ProductScreen() {
                     disabled={saving}
                     onPress={() =>
                         save(async () => {
-                            if (favourite) await removeFavourite(barcode);
+                            if (favourite) await removeFavourite(key);
                             else await addFavourite(product);
                             return favourite ? 'Removed from favourites' : 'Added to favourites';
                         })
@@ -177,6 +241,7 @@ export default function ProductScreen() {
                         <Text variant="titleLarge" accessibilityRole="header">
                             {product.name}
                         </Text>
+                        {product.variantId && <Text variant="labelLarge">{VARIANT_LABEL}</Text>}
                         {(product.brand !== '' || product.quantity !== '') && (
                             <Text
                                 variant="bodyMedium"
@@ -223,7 +288,7 @@ export default function ProductScreen() {
                     mode="contained"
                     icon="swap-horizontal"
                     onPress={() =>
-                        source === 'alternatives' ? router.back() : openProduct(product.barcode)
+                        source === 'alternatives' ? router.back() : openProduct(product.barcode, product.variantId)
                     }
                 >
                     Explore alternatives

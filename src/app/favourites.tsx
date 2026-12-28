@@ -1,3 +1,4 @@
+import { productKey } from '../utils/barcode';
 /**
  * Favourite Products Screen
  *
@@ -32,11 +33,11 @@ export default function FavouritesScreen() {
     /**
      * Removes a product from the user's favourites.
      */
-    async function handleRemove(barcode: string) {
+    async function handleRemove(key: string) {
         setError('');
 
         try {
-            await removeFavourite(barcode);
+            await removeFavourite(key);
         } catch (removeError) {
             console.error('Removing favourite failed:', removeError);
             setError('Unable to remove the product. Please try again.');
@@ -62,15 +63,15 @@ export default function FavouritesScreen() {
             ) : (
                 products.map((product) => (
                     <ProductCard
-                        key={product.barcode}
+                        key={productKey(product)}
                         product={product}
                         userAllergens={userAllergens}
                         customAllergens={userProfile?.customAllergens}
-                        onPress={() => openProduct(product.barcode)}
+                        onPress={() => openProduct(product.barcode, product.variantId)}
                         action={{
                             icon: 'heart',
                             label: `Remove ${product.name} from favourites`,
-                            onPress: () => handleRemove(product.barcode),
+                            onPress: () => handleRemove(productKey(product)),
                             colour: Colours.primary,
                         }}
                     />

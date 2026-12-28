@@ -1,3 +1,4 @@
+import { VARIANT_LABEL } from '../constants/variants';
 /**
  * Shopping List Screen
  *
@@ -109,7 +110,7 @@ export default function ShoppingListScreen() {
                 {/* Products linked to Open Food Facts can be opened. */}
                 <Pressable
                     style={styles.itemDetails}
-                    onPress={item.barcode ? () => openProduct(item.barcode!) : undefined}
+                    onPress={item.barcode ? () => openProduct(item.barcode!, item.variantId) : undefined}
                     disabled={!item.barcode}
                     accessibilityRole={item.barcode ? 'button' : 'text'}
                 >
@@ -121,6 +122,7 @@ export default function ShoppingListScreen() {
                         {item.name}
                     </Text>
 
+                    {item.variantId && <Text variant="bodySmall">{VARIANT_LABEL} {item.quantity}</Text>}
                     {item.brand && (
                         <Text variant="bodySmall" style={styles.itemBrand} numberOfLines={1}>
                             {item.brand}

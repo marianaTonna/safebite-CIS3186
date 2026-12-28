@@ -48,3 +48,16 @@ export function getBarcodeError(input: string): string {
 
     return '';
 }
+
+// Open Food Facts removes leading zeroes, then pads short codes to 8 or 13 digits.
+export function normaliseBarcode(input: string): string {
+    const code = cleanBarcode(input);
+    if (!/^\d+$/.test(code)) throw new Error('Invalid barcode.');
+    const digits = code.replace(/^0+/, '');
+    return digits.padStart(digits.length <= 8 ? 8 : 13, '0');
+}
+
+// Ordinary products retain their existing document IDs.
+export function productKey({ barcode, variantId }: { barcode: string; variantId?: string }) {
+    return variantId ? normaliseBarcode(barcode) + ':' + variantId : barcode;
+}

@@ -1,3 +1,4 @@
+import { productKey } from '../utils/barcode';
 /**
  * Home Screen
  *
@@ -184,11 +185,11 @@ export default function HomeScreen() {
             <View>
                 {recentProducts.map((product) => (
                     <ProductCard
-                        key={product.barcode}
+                        key={productKey(product)}
                         product={product}
                         userAllergens={userAllergens}
                         customAllergens={userProfile?.customAllergens}
-                        onPress={() => openProduct(product.barcode)}
+                        onPress={() => openProduct(product.barcode, product.variantId)}
                     />
                 ))}
                 {!recentProducts.length && (

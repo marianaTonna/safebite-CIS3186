@@ -58,27 +58,27 @@ export function useSavedProducts(collectionName: SavedCollection, maxItems = HIS
 
 /**
  * Tracks whether a single product is in the user's favourites.
- * @param barcode - The product barcode.
+ * @param productId - The saved document ID.
  */
-export function useIsFavourite(barcode: string) {
+export function useIsFavourite(productId: string) {
     const { user } = useAuth();
-    const id = user?.uid + ':' + barcode;
+    const id = user?.uid + ':' + productId;
     const [savedId, setSavedId] = useState('');
 
     useEffect(() => {
-        if (!user || !barcode) {
+        if (!user || !productId) {
             return;
         }
 
         // Listen for the product being added or removed.
         const unsubscribe = onSnapshot(
-            doc(savedProductsCollection(user.uid, 'favourites'), barcode),
+            doc(savedProductsCollection(user.uid, 'favourites'), productId),
             (snapshot) => setSavedId(snapshot.exists() ? id : ''),
             (listError) => console.error('Favourite status retrieval failed:', listError.code),
         );
 
         return unsubscribe;
-    }, [id, user, barcode]);
+    }, [id, user, productId]);
 
-    return !!user && !!barcode && savedId === id;
+    return !!user && !!productId && savedId === id;
 }

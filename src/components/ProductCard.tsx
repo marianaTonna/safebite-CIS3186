@@ -1,3 +1,4 @@
+import { VARIANT_LABEL } from '../constants/variants';
 import type { CustomAllergen } from '../types/user';
 /**
  * Displays a product in a list with its image, name, brand and
@@ -40,7 +41,6 @@ export default function ProductCard({ product, userAllergens, customAllergens, o
                     style={({ pressed }) => [styles.content, pressed && styles.pressed]}
                     onPress={onPress}
                     accessibilityRole="button"
-                    accessibilityLabel={`${product.name}${product.brand ? `, ${product.brand}` : ''}`}
                 >
                     {/* Product image or placeholder. */}
                     {product.imageUrl ? (
@@ -68,6 +68,9 @@ export default function ProductCard({ product, userAllergens, customAllergens, o
                             </Text>
                         ) : null}
 
+                        {product.variantId && (
+                            <Text variant="bodySmall">{VARIANT_LABEL} {product.quantity}</Text>
+                        )}
                         <SafetyBadge safety={safety} />
                     </View>
                 </Pressable>

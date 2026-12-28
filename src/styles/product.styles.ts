@@ -23,6 +23,8 @@ export const styles = StyleSheet.create({
         gap: 16,
     },
 
+    thumbnail: { width: 76, height: 90, borderRadius: 8 },
+
     image: {
         width: '100%',
         height: 190,
