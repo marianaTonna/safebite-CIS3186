@@ -62,6 +62,7 @@ export async function registerUser(
             fullName: cleanName,
             email: cleanEmail,
             allergens: [],
+            customAllergens: [],
             subscriptionStatus: 'inactive',
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()

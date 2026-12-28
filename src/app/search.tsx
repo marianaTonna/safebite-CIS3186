@@ -57,10 +57,15 @@ export default function SearchScreen() {
         unknown: 'Incomplete',
     };
     const [level, setLevel] = useState('all');
-    const visibleResults = results.filter(
-        (p) => level === 'all' || checkAllergens(p, userAllergens).verdict === level,
-    );
-    const filtering = safeOnly && userAllergens.length > 0;
+    const custom = userProfile?.customAllergens ?? [];
+    const hasAllergies = userAllergens.length + custom.length > 0;
+    const filtering = safeOnly && hasAllergies;
+    // Open Food Facts only filters standard tags. Apply custom terms to each loaded page.
+    const visibleResults = results.filter(product => {
+        const { verdict } = checkAllergens(product, userAllergens, custom);
+        if (filtering && (verdict === 'contains' || verdict === 'may-contain')) return false;
+        return level === 'all' || verdict === level;
+    });
 
     /**
      * Runs a new search from the first page.
@@ -144,7 +149,7 @@ export default function SearchScreen() {
         setSafeOnly(value);
 
         if (submittedTerm) {
-            runSearch(submittedTerm, value && userAllergens.length > 0);
+            runSearch(submittedTerm, value && hasAllergies);
         }
     }
 
@@ -183,8 +188,8 @@ export default function SearchScreen() {
                     </Text>
 
                     <Text variant="bodySmall" style={styles.filterDescription}>
-                        {userAllergens.length > 0
-                            ? `Avoiding: ${formatAllergenList(userAllergens)}`
+                        {hasAllergies
+                            ? `Avoiding: ${[formatAllergenList(userAllergens), ...custom.map(item => item.name)].filter(Boolean).join(', ')}`
                             : 'You have no allergens saved in your profile.'}
                     </Text>
                 </View>
@@ -192,7 +197,7 @@ export default function SearchScreen() {
                 <Switch
                     value={filtering}
                     onValueChange={toggleSafeOnly}
-                    disabled={userAllergens.length === 0 || loading}
+                    disabled={!hasAllergies || loading}
                     accessibilityLabel="Hide products with my allergens"
                 />
             </View>
@@ -234,7 +239,7 @@ export default function SearchScreen() {
                     <Text variant="titleSmall" style={styles.resultCount}>
                         {totalCount.toLocaleString()} {totalCount === 1 ? 'product' : 'products'}{' '}
                         found
-                        {filtering ? ' matching your filters' : ''}
+                        {filtering ? ' before local filtering' : ''}
                     </Text>
 
                     {!visibleResults.length && (
@@ -245,6 +250,7 @@ export default function SearchScreen() {
                             key={product.barcode}
                             product={product}
                             userAllergens={userAllergens}
+                            customAllergens={userProfile?.customAllergens}
                             onPress={() => openProduct(product.barcode)}
                         />
                     ))}

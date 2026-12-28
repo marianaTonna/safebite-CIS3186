@@ -54,3 +54,18 @@ it('excludes incomplete products and matching tags from alternatives', async () 
     const alternatives = await getAlternativeProducts(source, ['milk'], ['en:milk']);
     expect(alternatives.map(p => p.barcode)).toEqual(['3']);
 });
+
+it('only suggests confirmed English lists without custom matches', async () => {
+    const hits = [
+        { code: '1', ingredients_text: 'Riz', lang: 'fr' },
+        { code: '2', ingredients_text_en: 'Peas' },
+        { code: '3', ingredients_text: 'Peanuts', ingredients_lc: 'en' }
+    ];
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true, json: async () => ({ hits })
+    } as Response);
+    const { products } = await searchProducts('rice');
+    const source = { ...products[0], barcode: '4', categoryTags: ['en:rice'] };
+    const alternatives = await getAlternativeProducts(source, [], [], [{ name: 'pea', synonyms: [] }]);
+    expect(alternatives.map(p => p.barcode)).toEqual(['3']);
+});

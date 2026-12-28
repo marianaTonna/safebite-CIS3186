@@ -136,6 +136,7 @@ export default function HistoryScreen() {
                             <ProductCard
                                 product={product}
                                 userAllergens={userAllergens}
+                                customAllergens={userProfile?.customAllergens}
                                 onPress={() => openProduct(product.barcode)}
                                 action={{
                                     icon: 'close',

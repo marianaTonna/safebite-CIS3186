@@ -12,11 +12,12 @@ import ScreenHeader from '@/components/ScreenHeader';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View, Pressable } from 'react-native';
-import { ActivityIndicator, Button, Chip, Icon, Text, useTheme } from 'react-native-paper';
+import { ActivityIndicator, Button, Chip, Icon, Text, TextInput, useTheme } from 'react-native-paper';
 import PrimaryButton from '../components/PrimaryButton';
 import { ALLERGENS } from '../constants/allergens';
 import { useAuth } from '../context/AuthContext';
 import { updateUserAllergens } from '../services/userService';
+import { MAX_CUSTOM, validateCustom } from '../utils/customAllergens';
 import { styles } from '../styles/allergies.styles';
 
 export default function AllergiesScreen() {
@@ -29,9 +30,18 @@ export default function AllergiesScreen() {
     const { userProfile, loading } = useAuth();
 
     //Initialise selections using the saved allergy profile.
-    const [selectedAllergens, setSelectedAllergens] = useState<string[]>(
-        userProfile?.allergens ?? [],
-    );
+    // Use the live profile until the first edit, including when Firestore loads late.
+    const [selection, setSelectedAllergens] = useState<string[]>();
+    const selectedAllergens = selection ?? userProfile?.allergens ?? [];
+    const [draft, setDraft] = useState<{ name: string; aliases: string }[]>();
+    const rows = draft ?? (userProfile?.customAllergens ?? []).map(item => ({
+        name: item.name, aliases: item.synonyms.join(', ')
+    }));
+
+    function editRow(index: number, patch: Partial<typeof rows[number]>) {
+        setDraft(rows.map((row, i) => i === index ? { ...row, ...patch } : row));
+        setError('');
+    }
 
     //Track the saving operation and any errors.
     const [saving, setSaving] = useState(false);
@@ -41,10 +51,10 @@ export default function AllergiesScreen() {
      * Adds or removes an allergen from the selection.
      */
     function toggleAllergen(allergenId: string) {
-        setSelectedAllergens((previous) =>
-            previous.includes(allergenId)
-                ? previous.filter((id) => id !== allergenId)
-                : [...previous, allergenId],
+        setSelectedAllergens(
+            selectedAllergens.includes(allergenId)
+                ? selectedAllergens.filter((id) => id !== allergenId)
+                : [...selectedAllergens, allergenId],
         );
     }
 
@@ -57,10 +67,20 @@ export default function AllergiesScreen() {
         }
 
         setError('');
+        let custom;
+        try {
+            custom = validateCustom(rows.map(row => ({
+                name: row.name,
+                synonyms: row.aliases.split(',').filter(value => value.trim())
+            })));
+        } catch (validationError) {
+            setError(validationError instanceof Error ? validationError.message : 'Check your ingredients.');
+            return;
+        }
         setSaving(true);
 
         try {
-            await updateUserAllergens(selectedAllergens);
+            await updateUserAllergens(selectedAllergens, custom);
 
             // Returns the user to their profile.
             router.navigate(setup === '1' ? '/' : '/profile');
@@ -124,7 +144,7 @@ export default function AllergiesScreen() {
                     color: theme.colors.onPrimaryContainer,
                 }}
             >
-                {selectedAllergens.length} allergens selected
+                {selectedAllergens.length + rows.length} allergens selected
             </Chip>
 
             {/* Groups all supported allergen categories. */}
@@ -179,6 +199,49 @@ export default function AllergiesScreen() {
                 })}
             </View>
 
+            <Text variant="titleMedium">Custom ingredients ({rows.length}/{MAX_CUSTOM})</Text>
+            <Text variant="bodyMedium">
+                Use 2 to 30 characters per name or synonym. Separate synonyms with commas.
+                Custom checks use ingredient text and cannot confirm a product is allergen-free.
+            </Text>
+            {rows.map((row, index) => (
+                <View key={index} style={{ gap: 8, marginTop: 12 }}>
+                    <TextInput
+                        mode="outlined"
+                        label={'Ingredient ' + (index + 1)}
+                        value={row.name}
+                        onChangeText={name => editRow(index, { name })}
+                        disabled={saving}
+                    />
+                    <TextInput
+                        mode="outlined"
+                        label={'Synonyms for ingredient ' + (index + 1) + ' (optional)'}
+                        value={row.aliases}
+                        onChangeText={aliases => editRow(index, { aliases })}
+                        multiline
+                        disabled={saving}
+                    />
+                    <Button
+                        icon="delete-outline"
+                        accessibilityLabel={'Remove ' + (row.name || 'ingredient ' + (index + 1))}
+                        disabled={saving}
+                        onPress={() => {
+                            setDraft(rows.filter((_, i) => i !== index));
+                            setError('');
+                        }}
+                    >
+                        Remove ingredient
+                    </Button>
+                </View>
+            ))}
+            <Button
+                icon="plus"
+                disabled={saving || rows.length >= MAX_CUSTOM}
+                onPress={() => setDraft([...rows, { name: '', aliases: '' }])}
+            >
+                Add custom ingredient
+            </Button>
+
             {/* Provides an important food safety reminder. */}
             <View
                 style={[
@@ -211,8 +274,12 @@ export default function AllergiesScreen() {
             <FeedbackMessage message={error} />
 
             {/* Saves the updated allergy profile. */}
-            <Button disabled={saving} onPress={() => setSelectedAllergens([])}>
-                Clear selection
+            <Button disabled={saving} onPress={() => {
+                setSelectedAllergens([]);
+                setDraft([]);
+                setError('');
+            }}>
+                Clear all allergies
             </Button>
             <PrimaryButton title="Save & continue" onPress={handleSave} loading={saving} />
         </ScreenContainer>

@@ -36,7 +36,7 @@ export default function SafetyBadge({ safety }: SafetyBadgeProps) {
             <Text
                 variant="labelMedium"
                 style={[styles.text, { color: colours.text }]}
-                numberOfLines={2}
+                numberOfLines={safety.verdict === 'unknown' ? undefined : 2}
             >
                 {description}
             </Text>

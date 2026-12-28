@@ -1,3 +1,5 @@
+import type { CustomAllergen } from '../types/user';
+import { validateCustom } from '../utils/customAllergens';
 /**
  * Handles updates to SafeBite user profiles stored in Cloud Firestore.
  */
@@ -13,7 +15,8 @@ import { ALLERGENS } from '../constants/allergens';
  */
 
 export async function updateUserAllergens(
-    allergens: string[]
+    allergens: string[],
+    customAllergens: CustomAllergen[]
 ): Promise<void> {
 
     //Retrieve the currently authenticated user.
@@ -47,6 +50,7 @@ export async function updateUserAllergens(
     //Update the allergy profile and modification timestamp.
     await updateDoc(userRef, {
         allergens: uniqueAllergens,
+        customAllergens: validateCustom(customAllergens),
         updatedAt: serverTimestamp()
     });
 }

@@ -63,6 +63,8 @@ function toSavedData(product: Product) {
         allergenTags: product.allergenTags,
         traceTags: product.traceTags,
         ingredients: product.ingredients,
+        originalIngredients: product.originalIngredients,
+        hasEnglishIngredients: product.hasEnglishIngredients,
         savedAt: serverTimestamp()
     };
 }

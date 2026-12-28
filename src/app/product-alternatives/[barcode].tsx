@@ -123,6 +123,7 @@ export default function ProductAlternativesScreen() {
                     current,
                     allergens,
                     getAllergenTags(allergens),
+                    userProfile?.customAllergens,
                 );
 
                 if (!cancelled) {
@@ -146,7 +147,7 @@ export default function ProductAlternativesScreen() {
         return () => {
             cancelled = true;
         };
-    }, [product, allergenKey]);
+    }, [product, allergenKey, userProfile?.customAllergens]);
 
     /**
      * Adds or removes the product from the user's favourites.
@@ -228,7 +229,7 @@ export default function ProductAlternativesScreen() {
         );
     }
 
-    const safety = checkAllergens(product, userAllergens);
+    const safety = checkAllergens(product, userAllergens, userProfile?.customAllergens);
 
     return (
         <ScreenContainer>
@@ -320,7 +321,7 @@ export default function ProductAlternativesScreen() {
                 {safety.verdict === 'no-match' ? 'Similar products' : 'Alternatives to explore'}
             </Text>
 
-            {userAllergens.length === 0 && (
+            {!userAllergens.length && !userProfile?.customAllergens?.length && (
                 <Text variant="bodyMedium" style={styles.hint}>
                     Add allergens to your profile to get personalised alternatives.
                 </Text>
@@ -342,6 +343,7 @@ export default function ProductAlternativesScreen() {
                         key={alternative.barcode}
                         product={alternative}
                         userAllergens={userAllergens}
+                        customAllergens={userProfile?.customAllergens}
                         onPress={() => openProduct(alternative.barcode)}
                     />
                 ))

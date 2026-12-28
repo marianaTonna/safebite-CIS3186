@@ -17,6 +17,7 @@ export interface Product {
     imageUrl: string | null;
     quantity: string;
     ingredients: string;
+    hasEnglishIngredients: boolean;
     originalIngredients: string;
     translatedFrom: string;
     // Open Food Facts allergen tags, e.g. "en:milk".
@@ -39,6 +40,8 @@ export interface SavedProduct {
     allergenTags: string[];
     traceTags: string[];
     ingredients?: string;
+    originalIngredients?: string;
+    hasEnglishIngredients?: boolean;
     savedAt: Timestamp | null;
 }
 
