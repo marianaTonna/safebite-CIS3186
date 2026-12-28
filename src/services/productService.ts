@@ -328,8 +328,9 @@ export async function getProductByBarcode(
 
     const data = await response.json();
 
-    if (data.status !== 1 || !data.product) {
-        return null;
+    if (data.status === 0) return null;
+    if (data.status !== 1 || !data.product || typeof data.product !== 'object') {
+        throw new Error('Incomplete product response.');
     }
 
     return normaliseProduct({ ...data.product, code: data.product.code || barcode });

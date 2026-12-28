@@ -23,7 +23,7 @@ function findAllergens(tags: string[]): Allergen[] {
 }
 
 export function checkAllergens(
-    product: Pick<SavedProduct, 'allergenTags' | 'traceTags' | 'ingredients' | 'originalIngredients' | 'hasEnglishIngredients'>,
+    product: Pick<SavedProduct, 'variantId' | 'allergenTags' | 'traceTags' | 'ingredients' | 'originalIngredients' | 'hasEnglishIngredients'>,
     userAllergens: string[],
     custom: CustomAllergen[] = []
 ): AllergenResult {
@@ -61,6 +61,9 @@ export function checkAllergens(
         verdict = 'contains';
     } else if (mayContain.length > 0) {
         verdict = 'may-contain';
+    } else if (product.variantId) {
+        verdict = 'unknown';
+        reason = 'This team-added product is unverified.';
     } else if (!lists.length) {
         verdict = 'unknown';
         reason = 'The ingredient list is missing.';

@@ -11,6 +11,7 @@ import { Timestamp } from 'firebase/firestore';
  * A simplified food product used throughout the product discovery screens.
  */
 export interface Product {
+    variantId?: string;
     barcode: string;
     name: string;
     brand: string;
@@ -33,6 +34,7 @@ export interface Product {
  * A product saved in the user's favourites or history.
  */
 export interface SavedProduct {
+    variantId?: string;
     barcode: string;
     name: string;
     brand: string;
@@ -52,6 +54,7 @@ export interface SavedProduct {
 export interface ShoppingListItem {
     id: string;
     name: string;
+    variantId?: string;
     barcode: string | null;
     brand: string | null;
     imageUrl: string | null;
