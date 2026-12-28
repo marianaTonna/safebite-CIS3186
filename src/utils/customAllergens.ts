@@ -28,7 +28,10 @@ export function validateCustom(items: CustomAllergen[]): CustomAllergen[] {
 
 // Compare complete tokens so punctuation separates words and "pea" never matches "peanut".
 function words(text: string) {
-    return text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+    // Keep offsets in the original text so highlights preserve punctuation and case.
+    return Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+/gu), match => ({
+        word: match[0].toLowerCase(), start: match.index, end: match.index + match[0].length
+    }));
 }
 
 function plural(word: string) {
@@ -36,16 +39,33 @@ function plural(word: string) {
     return word + (/(s|x|z|ch|sh|ato)$/.test(word) ? 'es' : 's');
 }
 
+export interface TextRange {
+    start: number;
+    end: number;
+}
+
+export function ingredientMatcher(text: string) {
+    const list = words(text);
+    return function* matches(terms: string[]): Generator<TextRange> {
+        for (const term of terms) {
+            const phrase = words(term);
+            if (!phrase.length) continue;
+            for (let start = 0; start + phrase.length <= list.length; start++) {
+                // Only the final word of a phrase can vary between singular and plural.
+                const found = phrase.every(({ word }, i) => {
+                    const actual = list[start + i].word;
+                    return actual === word || (i === phrase.length - 1 &&
+                        (plural(word) === actual || plural(actual) === word));
+                });
+                if (found) yield { start: list[start].start, end: list[start + phrase.length - 1].end };
+            }
+        }
+    };
+}
+
 export function matchCustom(items: CustomAllergen[], texts: string[]) {
-    const lists = texts.map(words);
-    return items.filter(item => [item.name, ...item.synonyms].some(term => {
-        const phrase = words(term);
-        if (!phrase.length) return false;
-        // Only the final word of a phrase can vary between singular and plural.
-        return lists.some(list => list.some((_, start) => phrase.every((word, index) => {
-            const actual = list[start + index];
-            return actual === word || (actual && index === phrase.length - 1 &&
-                (plural(word) === actual || plural(actual) === word));
-        })));
-    }));
+    if (!items.length) return [];
+    const lists = texts.map(ingredientMatcher);
+    // Search cards only need the first occurrence. Details can show every occurrence.
+    return items.filter(item => lists.some(matches => !matches([item.name, ...item.synonyms]).next().done));
 }
