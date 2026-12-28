@@ -13,8 +13,22 @@ export interface CustomAllergen {
     synonyms: string[];
 }
 
+export interface HouseholdMember {
+    id: string;
+    name: string;
+    selected: boolean;
+    allergens: string[];
+    customAllergens: CustomAllergen[];
+}
+
+export interface Household {
+    includeOwner: boolean;
+    members: HouseholdMember[];
+}
+
 export interface SafeBiteUser {
     uid: string;
+    household?: Household;
     fullName: string;
     email: string;
     allergens: string[];
