@@ -1,4 +1,4 @@
-# SafeBite Firebase handover through Phase 4
+# SafeBite Firebase handover for Phases 1–5
 
 For the teammate with Firebase permissions. Review your existing rules before applying any changes. These are field and access requirements, not replacement rules.
 
@@ -40,3 +40,12 @@ Check that household is a map with a boolean includeOwner and at most five membe
 - With both people selected, check the pea-demo fixture. Alex should have a direct warning and Sam a trace warning. The direct warning should appear first. Deselect Alex and check the trace warning becomes the overall result.
 - Check search with filtering enabled, alternatives, history and favourites after changing the selection. A selected profile without allergies should prevent a no-match verdict.
 - Check editing, removal, the five-person limit, and the last selected person. Try a denied write in the test project and verify the previous selection remains.
+
+## Phase 5 — Match explanations
+
+No extra Firestore fields, permissions or migration are needed. SafeBite computes explanations from the current product and selected profiles on the device. It does not save individual warning explanations.
+
+1. Use the pea-demo test product with Alex (custom pea) and Sam (sesame) selected. Check that Alex sees “peas” under the custom ingredient and Sam sees the trace tag en:sesame-seeds.
+2. Expand Ingredients list. The word “peas” should be highlighted. Sesame has a tag only in this fixture, so the app should explain the warning without highlighting unrelated text.
+3. Check milk-demo with milk selected. Verify the en:milk tag and highlighted milk. Remove the profile from the selection and confirm its explanation disappears.
+4. For a product with separate original and English ingredient text, switch between the two views. Each should highlight only wording present in that list. Check the packaging warning remains visible.

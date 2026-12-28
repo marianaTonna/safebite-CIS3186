@@ -17,7 +17,7 @@ import { addProductToList } from '../services/shoppingListService';
 import { openProduct } from '../utils/navigation';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import BackLink from '@/components/BackLink';
@@ -27,6 +27,7 @@ import ScreenHeader from '@/components/ScreenHeader';
 import VerdictBanner from '@/components/VerdictBanner';
 import { Allergen } from '../constants/allergens';
 import { checkHousehold } from '../services/householdService';
+import { explainMatches, highlightedParts } from '../services/matchExplanations';
 import { describeSafety } from '../services/allergenService';
 import { lookupProduct } from '../services/productService';
 import { getSelectedProduct, scanProducts, ScanResult } from '../services/variantService';
@@ -64,6 +65,13 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
     const key = result?.status === 'found' ? productKey(result.product) : '';
     const favourite = useIsFavourite(key);
     const [showOriginal, setShowOriginal] = useState(false);
+
+    // Changing the ingredient view or saving a favourite should not repeat household checks.
+    const details = useMemo(() => {
+        if (result?.status !== 'found') return null;
+        const { overall, results } = checkHousehold(result.product, group);
+        return { overall, ...explainMatches(result.product, results) };
+    }, [result, group]);
 
     const [attempt, retry] = useState(0);
     useEffect(() => {
@@ -183,10 +191,12 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
 
     const product = result.product;
     const userAllergens = group.allergens;
-    const { overall: check, results } = checkHousehold(product, group);
+    if (!details) return null;
+    const { overall: check, people, ranges } = details;
     const translated = product.translatedFrom !== '';
-    const ingredientsShown =
-        translated && showOriginal ? product.originalIngredients : product.ingredients;
+    const sourceList = showOriginal ? 'originalIngredients' : 'ingredients';
+    const ingredientsShown = product[sourceList];
+    const parts = highlightedParts(ingredientsShown, ranges[sourceList]);
 
     return (
         <ScreenContainer contentContainerStyle={styles.content}>
@@ -279,10 +289,24 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
             )}
 
             <VerdictBanner result={check} />
-            {results.map(({ person, result }) => (
+            {people.map(({ person, result, warnings }) => (
                 <View key={person.id} style={styles.chipSection}>
-                    <Text variant="titleSmall">{person.name}</Text>
-                    <Text>{describeSafety(result)}</Text>
+                    <Text accessibilityRole="header" variant="titleMedium">{person.name}</Text>
+                    {!warnings.length && <Text>{describeSafety(result)}</Text>}
+                    {warnings.map(warning => (
+                        <View key={warning.id} style={styles.warning}>
+                            <Text variant="titleSmall">{warning.title}</Text>
+                            <Text variant="bodyMedium">{warning.cause}</Text>
+                            {warning.evidence.map(line => (
+                                <Text key={line} variant="bodyMedium">{line}</Text>
+                            ))}
+                            {!warning.evidence.length && (
+                                <Text variant="bodySmall">
+                                    No matching wording in the available ingredient text. Check the packaging.
+                                </Text>
+                            )}
+                        </View>
+                    ))}
                 </View>
             ))}
 
@@ -320,23 +344,25 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
                     title={
                         translated && !showOriginal
                             ? 'Ingredients translated from ' + product.translatedFrom
-                            : 'Ingredients list'
+                            : showOriginal ? 'Original ingredient text' : 'Ingredients list'
                     }
                 >
                     <Card.Content>
                         <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }}>
                             {ingredientsShown !== ''
-                                ? ingredientsShown
+                                ? parts.map((part, index) => part.highlighted ? (
+                                    <Text key={index} style={styles.highlight}>{part.text}</Text>
+                                ) : part.text)
                                 : 'No ingredient list available for this product.'}
                         </Text>
 
-                        {translated && (
+                        {!!product.originalIngredients && (
                             <Button
                                 mode="text"
                                 onPress={() => setShowOriginal(!showOriginal)}
                                 style={styles.toggleButton}
                             >
-                                {showOriginal ? 'Show English' : 'Show original label text'}
+                                {showOriginal ? 'Show English text' : 'Show original label text'}
                             </Button>
                         )}
                     </Card.Content>
@@ -353,8 +379,10 @@ function ProductDetails({ barcode, source, variantId }: ProductParams) {
                     variant="bodySmall"
                     style={[styles.infoText, { color: theme.colors.onSecondaryContainer }]}
                 >
-                    Product data comes from Open Food Facts, a community database, and may be out of
-                    date. Always check the packaging. SafeBite does not replace medical advice.
+                    {product.variantId
+                        ? 'This team-added product is unverified.'
+                        : 'Open Food Facts is a community database and may be out of date.'}{' '}
+                    Always check the packaging. SafeBite does not replace medical advice.
                 </Text>
             </View>
 
