@@ -56,6 +56,18 @@ export const styles = StyleSheet.create({
         gap: 8,
     },
 
+    warning: {
+        marginTop: 6,
+        gap: 2,
+    },
+
+    highlight: {
+        color: '#442B06',
+        backgroundColor: '#FFE5A1',
+        fontWeight: '700',
+        textDecorationLine: 'underline',
+    },
+
     toggleButton: {
         alignSelf: 'flex-start',
         marginTop: 8,
